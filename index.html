@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hausarbeit: Trening niemieckiego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Rubik:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#1e1726; --bg2:#3a2438; --glow:#5a2e3f;
+  --cream:#fff4e4; --cream2:#f7e8d2; --ink:#2b2030;
+  --terra:#d97757; --terra-d:#b85c3e;
+  --amber:#f2b05e; --ok:#6fae5c; --ok-d:#4f8a40; --bad:#e0564b; --bad-d:#b53d34;
+  --muted:#8d7f95;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Rubik',sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 62%,var(--glow) 100%);
+  min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9c4;opacity:.5;animation:tw 3s infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.7}}
+
+.stage{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto;padding:8px 10px 0}
+
+.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--cream);margin-bottom:5px}
+.hud .ttl{font-family:'Unbounded';font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--amber)}
+.hud .right{display:flex;gap:10px;align-items:center;font-weight:700;font-size:13px}
+.streak{color:#ff7b9c;font-size:12px;display:none}
+.streak.on{display:inline}
+.pbar{height:6px;border-radius:99px;background:rgba(255,244,228,.15);overflow:hidden;margin-bottom:9px}
+.pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px;transition:width .4s cubic-bezier(.6,0,.2,1)}
+
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+
+.qcard{background:var(--cream);border-radius:18px;padding:14px 14px 15px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:4px solid var(--terra);animation:pop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.qtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.qcard h2{font-family:'Unbounded';font-weight:900;font-size:clamp(17px,4.9vw,23px);line-height:1.18}
+.qcard .sub{font-size:11px;color:var(--muted);white-space:nowrap}
+.qtr{font-size:13.5px;color:var(--terra-d);font-weight:500;margin:2px 0 10px}
+.opts{display:grid;gap:7px}
+.opt{font-family:'Rubik';text-align:left;padding:9px 13px;border-radius:12px;border:2px solid #e4d4bd;background:var(--cream2);cursor:pointer;transition:transform .12s,background .15s,border-color .15s;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.opt .w{font-size:15.5px;font-weight:600}
+.opt .t{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.opt:active{transform:scale(.97)}
+.opt.ok{background:var(--ok);border-color:var(--ok-d)}
+.opt.ok .w,.opt.ok .t{color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad-d);animation:wob .35s}
+.opt.bad .w,.opt.bad .t{color:#fff}
+.opt:disabled{cursor:default;opacity:.92}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fix{margin-top:9px;font-size:12.5px;background:#fde4df;border:1.5px dashed var(--bad);border-radius:10px;padding:8px 10px;display:none}
+.nextbtn{margin-top:9px;width:100%;display:none;padding:11px!important;font-size:13px!important}
+
+.btn{font-family:'Unbounded';font-weight:700;font-size:14px;padding:13px 20px;border-radius:14px;border:none;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--terra),var(--terra-d));box-shadow:0 5px 0 var(--terra-d),0 12px 24px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--terra-d)}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid rgba(255,244,228,.4);color:var(--cream)}
+
+/* ── VN: Klawd ── */
+.vn{margin-top:auto;position:relative;padding-top:58px}
+.sprite{position:absolute;left:12px;top:-2px;width:96px;aspect-ratio:6/5;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));transform-origin:50% 100%}
+.sprite svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* идл: мягкое дыхание со сквошем */
+.sprite.idle{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{
+  0%,100%{transform:scale(1,1)}
+  50%{transform:scale(1.025,.965)}
+}
+/* радость: анимация прыжка по всем канонам, anticipation -> stretch -> squash */
+.sprite.joy{animation:joy .75s cubic-bezier(.34,1.2,.4,1)}
+@keyframes joy{
+  0%{transform:scale(1,1) translateY(0)}
+  18%{transform:scale(1.22,.74) translateY(0)}
+  42%{transform:scale(.86,1.22) translateY(-30px)}
+  58%{transform:scale(.92,1.1) translateY(-34px)}
+  76%{transform:scale(1.18,.8) translateY(0)}
+  88%{transform:scale(.95,1.06) translateY(0)}
+  100%{transform:scale(1,1) translateY(0)}
+}
+/* злость: дрожь с компрессией */
+.sprite.mad{animation:mad .55s ease-in-out}
+@keyframes mad{
+  0%,100%{transform:scale(1,1) translateX(0)}
+  15%{transform:scale(1.06,.92) translateX(-7px) rotate(-4deg)}
+  40%{transform:scale(1.06,.92) translateX(7px) rotate(4deg)}
+  62%{transform:scale(1.04,.94) translateX(-5px) rotate(-2.5deg)}
+  82%{transform:scale(1.02,.97) translateX(3px) rotate(1.5deg)}
+}
+.eye{position:absolute;width:10%;height:13%;background:#1c1c1c;border-radius:2px;animation:blink 4.4s infinite}
+.eye.l{left:26.5%;top:24%}
+.eye.r{left:63.5%;top:24%}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.mouth{position:absolute;left:50%;top:43%;transform:translateX(-50%);width:14%;height:8%;display:none}
+.sprite.joy .eye{background:transparent;border-top:4px solid #1c1c1c;border-radius:50%;height:8%;animation:none}
+.sprite.joy .mouth{display:block;border-bottom:4px solid #1c1c1c;border-radius:0 0 14px 14px}
+.sprite.mad .eye{animation:none;height:5%;top:26%;border-radius:2px}
+.sprite.mad .eye.l{transform:rotate(20deg)}
+.sprite.mad .eye.r{transform:rotate(-20deg)}
+.sprite.mad .mouth{display:block;border-top:4px solid #1c1c1c;border-radius:14px 14px 0 0;top:46%}
+
+.dlg{position:relative;z-index:2;background:rgba(20,13,26,.82);backdrop-filter:blur(8px);border:1.5px solid rgba(242,176,94,.35);border-radius:16px 16px 0 0;padding:14px 14px 12px 120px;min-height:78px;color:var(--cream);display:flex;align-items:center}
+.dlg .who{position:absolute;top:-12px;right:14px;background:var(--terra);color:#fff;font-family:'Unbounded';font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 12px;border-radius:99px;text-transform:uppercase}
+.dlg p{font-size:14px;line-height:1.4}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--amber);margin-left:3px;vertical-align:-2px;animation:tw .7s infinite alternate}
+
+/* ── частицы: траектории на CSS-переменных ── */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.p{position:absolute;font-size:19px;opacity:0;will-change:transform,opacity;
+   animation:pfly var(--dur,1.25s) cubic-bezier(.18,.62,.3,1) var(--del,0s) forwards}
+.p.h{color:#ff7b9c;text-shadow:0 0 10px rgba(255,123,156,.85)}
+.p.s{color:var(--amber);text-shadow:0 0 10px rgba(242,176,94,.9)}
+.p.g{color:#9be29b;text-shadow:0 0 10px rgba(155,226,155,.85)}
+@keyframes pfly{
+  0%{transform:translate(0,0) scale(.2) rotate(0deg);opacity:0}
+  10%{opacity:1;transform:translate(calc(var(--dx)*.12),calc(var(--dy)*.18)) scale(1.25) rotate(calc(var(--rot)*.25))}
+  55%{opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(var(--sc)) rotate(var(--rot));opacity:0}
+}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+
+/* старт */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--cream);gap:4px;padding-bottom:12px}
+.bigclawd{width:124px;aspect-ratio:6/5;position:relative;margin-bottom:6px;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+.bigclawd svg{position:absolute;inset:0;width:100%;height:100%}
+.hero h1{font-family:'Unbounded';font-weight:900;font-size:clamp(22px,6.6vw,32px);line-height:1.1}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.credits{font-size:12px;color:rgba(255,244,228,.85);background:rgba(255,244,228,.08);border:1px solid rgba(242,176,94,.3);border-radius:99px;padding:6px 14px;margin-top:9px}
+.credits b{color:var(--amber);font-weight:700}
+.hero .tag{color:rgba(255,244,228,.7);font-size:13px;max-width:330px;margin:8px 0 14px}
+.menu{display:flex;flex-direction:column;gap:9px;width:100%;max-width:300px}
+.menu .btn{font-size:13px;padding:13px 18px}
+.menu .mode{display:flex;flex-direction:column;gap:1px;align-items:center}
+.menu .mode small{font-family:'Rubik';font-weight:400;font-size:11px;opacity:.85;text-transform:none;letter-spacing:0}
+
+/* флешкарты */
+.fcwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:16px}
+.fcount{color:var(--cream);font-family:'Unbounded';font-size:12px;opacity:.8}
+.fcard{width:100%;max-width:330px;height:210px;perspective:1100px;cursor:pointer}
+.fcin{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+.fcard.flip .fcin{transform:rotateY(180deg)}
+.fface{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.fface.front{background:var(--cream)}
+.fface.front .de{font-family:'Unbounded';font-weight:900;font-size:clamp(18px,5.6vw,25px)}
+.fface.front .tr{color:var(--terra-d);font-size:15px;font-weight:500}
+.fface.front .hint{color:var(--muted);font-size:12px;margin-top:5px}
+.fface.back{background:linear-gradient(135deg,var(--terra),var(--terra-d));color:#fff;transform:rotateY(180deg)}
+.fface.back .pl{font-family:'Unbounded';font-weight:700;font-size:19px}
+.fface.back .ru{font-size:13px;opacity:.85}
+.fnav{display:flex;gap:8px;width:100%;max-width:330px}
+.fnav .btn{flex:1;font-size:12px;padding:11px}
+
+/* финал */
+.final{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--cream);gap:11px;padding-bottom:16px}
+.final h2{font-family:'Unbounded';font-weight:900;font-size:clamp(20px,6vw,30px)}
+.scorebox{font-family:'Unbounded';font-size:42px;font-weight:900;color:var(--amber)}
+.cert{background:var(--cream);color:var(--ink);border-radius:16px;padding:18px 16px;max-width:370px;border:3px double var(--terra);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+.cert .stamp{font-family:'Unbounded';font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--terra);text-transform:uppercase;margin-bottom:7px}
+.cert h3{font-family:'Unbounded';font-weight:900;font-size:16px;margin-bottom:7px}
+.cert p{font-size:13px;line-height:1.5}
+.confetti{position:fixed;top:-12px;width:8px;height:13px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media(max-height:700px){
+  .vn{padding-top:44px}
+  .sprite{width:78px}
+  .dlg{min-height:64px;padding-left:100px}
+  .dlg p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="fx" id="fx"></div>
+
+<div class="stage" id="stage">
+
+  <!-- START -->
+  <div class="screen on" id="scrStart">
+    <div class="hero">
+      <div class="bigclawd" id="heroClawd"></div>
+      <h1>Operation<br><em>«Hausarbeit»</em></h1>
+      <div class="credits">Gra stworzona wspólnie przez<br><b>Anastasiia Czerewatowa</b> i <b>Claude Mythos</b></div>
+      <p class="tag">Gra językowa: niemieckie słownictwo z działu „Prace domowe”. Z transkrypcją wymowy)</p>
+      <div class="menu">
+        <button class="btn" onclick="startQuiz('easy')"><span class="mode">Tryb łatwy<small>transkrypcje + tłumaczenia</small></span></button>
+        <button class="btn" style="background:linear-gradient(135deg,#8a4d9e,#6b3580);box-shadow:0 5px 0 #6b3580,0 12px 24px rgba(0,0,0,.3)" onclick="startQuiz('hard')"><span class="mode">Tryb trudny<small>tylko transkrypcje, jak na lekcji</small></span></button>
+        <button class="btn ghost" onclick="startCards()">Powtórz słówka</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FISZKI -->
+  <div class="screen" id="scrCards">
+    <div class="hud"><span class="ttl">Powtórka</span><span class="fcount" id="fcount"></span></div>
+    <div class="fcwrap">
+      <div class="fcard" id="fcard" onclick="flipCard()">
+        <div class="fcin">
+          <div class="fface front"><div class="de" id="fde"></div><div class="tr" id="ftr"></div><div class="hint">tapnij, aby odwrócić</div></div>
+          <div class="fface back"><div class="pl" id="fpl"></div><div class="ru" id="fru"></div></div>
+        </div>
+      </div>
+      <div class="fnav">
+        <button class="btn ghost" onclick="prevCard()">Wstecz</button>
+        <button class="btn" onclick="nextCard()">Dalej</button>
+      </div>
+      <button class="btn ghost" style="max-width:330px;width:100%;font-size:12px;padding:11px" onclick="goStart()">Menu</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="scrQuiz">
+    <div class="hud">
+      <span class="ttl" id="hudLvl"></span>
+      <span class="right"><span class="streak" id="hudStreak"></span><span id="hudScore"></span></span>
+    </div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="qcard" id="qcard">
+      <div class="qtop"><h2 id="qtext"></h2><span class="sub" id="qsub"></span></div>
+      <div class="qtr" id="qtr"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fix" id="fix"></div>
+      <button class="btn nextbtn" id="nextBtn" onclick="nextQ()">Dalej</button>
+    </div>
+    <div class="vn">
+      <div class="sprite idle" id="sprite"></div>
+      <div class="dlg">
+        <span class="who">Klawd</span>
+        <p><span id="dlgText"></span><span class="cursor"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="screen" id="scrEnd">
+    <div class="final" id="finalBox"></div>
+  </div>
+
+</div>
+
+<script>
+/* ── gwiazdy ── */
+const starsEl=document.getElementById('stars');
+for(let i=0;i<36;i++){const s=document.createElement('div');s.className='star';
+s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+s.style.animationDelay=(Math.random()*3)+'s';s.style.transform='scale('+(0.5+Math.random())+')';starsEl.appendChild(s);}
+
+/* ── Klawd ── */
+const clawdSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" preserveAspectRatio="xMidYMid meet">
+<path fill="#d97757" stroke="#fff7ec" stroke-width="5" stroke-linejoin="round" paint-order="stroke"
+d="M18 6 H102 V26 H116 V50 H102 V64 H94 V92 H82 V64 H76 V92 H64 V64 H56 V92 H44 V64 H38 V92 H26 V64 H18 V50 H4 V26 H18 Z"/>
+</svg>
+<div class="eye l"></div><div class="eye r"></div><div class="mouth"></div>`;
+document.getElementById('sprite').innerHTML=clawdSVG;
+document.getElementById('heroClawd').innerHTML=clawdSVG;
+
+/* ── fiszki: [niem, pol, ros, transkrypcja] ── */
+const cards=[
+ ["waschen","myć, prać","мыть, стирать","WAszen"],
+ ["kochen","gotować","готовить","KOchen"],
+ ["spülen","zmywać","мыть посуду","SZPYlen"],
+ ["putzen","czyścić, pucować","чистить","PUcen"],
+ ["staubsaugen","odkurzać","пылесосить","SZTAUB-zaugen"],
+ ["auswechseln","wymieniać","заменять","AUS-wekseln"],
+ ["reparieren","naprawiać","чинить","repaRIren"],
+ ["füttern","karmić","кормить","FYtern"],
+ ["bügeln","prasować","гладить","BYgeln"],
+ ["aufräumen","sprzątać","убираться","AUF-rojmen"],
+ ["gießen","podlewać","поливать","GIsen"],
+ ["einkaufen","robić zakupy","делать покупки","AJN-kaufen"],
+ ["den Rasen mähen","kosić trawnik","косить газон","den RAzen MEen"],
+ ["den Tisch decken","nakrywać do stołu","накрывать на стол","den TISZ DEken"],
+ ["den Müll rausbringen","wynosić śmieci","выносить мусор","den MYL RAUS-bringen"],
+ ["die Blumen gießen","podlewać kwiaty","поливать цветы","di BLUmen GIsen"],
+ ["die Spülmaschine","zmywarka","посудомойка","di SZPYL-maszine"],
+ ["die Wäsche","pranie","бельё","di WEsze"],
+ ["der Staub","kurz","пыль","der SZTAUB"],
+ ["das Geschirr","naczynia","посуда","das geSZIR"],
+ ["die Glühbirne","żarówka","лампочка","di GLY-birne"],
+ ["das Rad","rower","велосипед","das RAT"],
+ ["die Haustiere","zwierzęta domowe","домашние животные","di HAUS-tire"],
+ ["das Fenster","okno","окно","das FENster"],
+ ["das Zimmer","pokój","комната","das CYmer"],
+ ["der Besen","miotła","метла","der BEzen"]
+];
+
+/* транскрипции и польские переводы вариантов */
+const TR={
+ "waschen":"WAszen","kochen":"KOchen","gießen":"GIsen","reparieren":"repaRIren",
+ "spülen":"SZPYlen","putzen":"PUcen","füttern":"FYtern","saugen":"ZAUgen",
+ "machen":"MAchen","auswechseln":"AUS-wekseln","bügeln":"BYgeln","aufräumen":"AUF-rojmen",
+ "einkaufen":"AJN-kaufen","mähen":"MEen","decken":"DEken",
+ "putze":"PUce","koche":"KOche","füttere":"FYtere","allergisch":"aLERgisz",
+ "glücklich":"GLYklich","müde":"MYde","wechsle":"WEKSle","wasche":"WAsze",
+ "bügle":"BYgle","isst":"IST","putzt":"PUCT","spült":"SZPYLT",
+ "repariere":"repaRIre","räume":"ROJme","raus":"RAUS","rein":"RAJN","auf":"AUF",
+ "schlafen":"SZLAfen","tanzen":"TANcen","Tisch":"TISZ","Stuhl":"SZTUL","Hund":"HUNT","mähe":"MEe"
+};
+const PL={
+ "waschen":"myć, prać","kochen":"gotować","gießen":"podlewać","reparieren":"naprawiać",
+ "spülen":"zmywać","putzen":"czyścić","füttern":"karmić","saugen":"odkurzać",
+ "machen":"robić","auswechseln":"wymieniać","bügeln":"prasować","aufräumen":"sprzątać",
+ "einkaufen":"robić zakupy","mähen":"kosić","decken":"nakrywać",
+ "putze":"myję","koche":"gotuję","füttere":"karmię","allergisch":"uczulona",
+ "glücklich":"szczęśliwa","müde":"zmęczona","wechsle":"wymieniam","wasche":"myję",
+ "bügle":"prasuję","isst":"je","putzt":"czyści","spült":"zmywa",
+ "repariere":"naprawiam","räume":"sprzątam","raus":"na zewnątrz","rein":"do środka","auf":"w górę",
+ "schlafen":"spać","tanzen":"tańczyć","Tisch":"stół","Stuhl":"krzesło","Hund":"pies","mähe":"koszę"
+};
+
+/* ── Poziom 1: pary ── */
+const L1=[
+ {q:"die Wäsche",tr:"di WEsze",hint:"pranie",a:"waschen",o:["waschen","kochen","gießen"],fix:"Wäsche waschen [WEsze WAszen] = prać"},
+ {q:"das Auto",tr:"das AUto",hint:"samochód",a:"waschen",o:["waschen","reparieren","spülen"],fix:"Auto waschen = myć samochód"},
+ {q:"das Essen",tr:"das Esen",hint:"jedzenie",a:"kochen",o:["kochen","putzen","füttern"],fix:"Essen kochen [KOchen] = gotować"},
+ {q:"der Staub",tr:"der SZTAUB",hint:"kurz",a:"saugen",o:["saugen","waschen","machen"],fix:"Staub saugen [ZAUgen] = odkurzać"},
+ {q:"das Geschirr",tr:"das geSZIR",hint:"naczynia",a:"spülen",o:["spülen","bügeln","saugen"],fix:"Geschirr spülen [SZPYlen] = zmywać naczynia"},
+ {q:"die Glühbirne",tr:"di GLY-birne",hint:"żarówka",a:"auswechseln",o:["auswechseln","kochen","putzen"],fix:"Glühbirne auswechseln = wymieniać żarówkę"},
+ {q:"das Rad",tr:"das RAT",hint:"rower",a:"reparieren",o:["reparieren","füttern","spülen"],fix:"Rad reparieren [repaRIren] = naprawiać"},
+ {q:"der Rasen",tr:"der RAzen",hint:"trawnik",a:"mähen",o:["mähen","waschen","kochen"],fix:"den Rasen mähen [MEen] = kosić trawnik"},
+ {q:"die Haustiere",tr:"di HAUS-tire",hint:"zwierzęta",a:"füttern",o:["füttern","putzen","reparieren"],fix:"Haustiere füttern [FYtern] = karmić"},
+ {q:"das Fenster",tr:"das FENster",hint:"okno",a:"putzen",o:["putzen","kochen","saugen"],fix:"Fenster putzen [PUcen] = myć okna"}
+].map(x=>({...x,lvl:1,sub:"dopasuj czasownik"}));
+
+/* ── Poziom 2: tłumaczenie ── */
+const P2=[
+ ["putzen","PUcen","czyścić",["bügeln","füttern"],["prasować","karmić"]],
+ ["füttern","FYtern","karmić",["reparieren","gießen"],["naprawiać","podlewać"]],
+ ["bügeln","BYgeln","prasować",["staubsaugen","waschen"],["odkurzać","prać"]],
+ ["aufräumen","AUF-rojmen","sprzątać",["kochen","auswechseln"],["gotować","wymieniać"]],
+ ["gießen","GIsen","podlewać",["einkaufen","spülen"],["robić zakupy","zmywać"]],
+ ["einkaufen","AJN-kaufen","robić zakupy",["aufräumen","mähen"],["sprzątać","kosić"]],
+ ["mähen","MEen","kosić",["decken","putzen"],["nakrywać","czyścić"]],
+ ["decken","DEken","nakrywać (do stołu)",["bügeln","saugen"],["prasować","odkurzać"]]
+];
+function buildL2(mode){
+  return P2.map(([de,tr,pl,dd,pd])=>{
+    if(mode==='easy')return{q:de,tr:tr,hint:"",a:pl,o:[pl,...pd],lvl:2,sub:"co to po polsku?",fix:de+" ["+tr+"] = "+pl};
+    return{q:pl,tr:"",hint:"",a:de,o:[de,...dd],lvl:2,sub:"jak to po niemiecku?",fix:pl+" = "+de+" ["+tr+"]"};
+  });
+}
+
+/* ── Poziom 3: zdania ── */
+const L3=[
+ {q:"Ich ___ die Fenster einmal pro Monat.",tr:"iś ___ di FENster AJNmal pro MOnat",hint:"myję okna raz w miesiącu",a:"putze",o:["putze","koche","füttere"],fix:"Ich putze die Fenster [iś PUce di FENster]"},
+ {q:"Ich bin gegen Staub ___.",tr:"iś bin GEgen SZTAUB ___",hint:"mam alergię na kurz",a:"allergisch",o:["allergisch","glücklich","müde"],fix:"allergisch [aLERgisz] = uczulona"},
+ {q:"Ich ___ die Glühbirne allein aus.",tr:"iś ___ di GLYbirne aLAJN aus",hint:"sama wymieniam żarówkę",a:"wechsle",o:["wechsle","wasche","bügle"],fix:"auswechseln: ich wechsle ... aus [WEKSle ... aus]"},
+ {q:"Ich bringe den Müll ___.",tr:"iś BRINge den MYL ___",hint:"wynoszę śmieci",a:"raus",o:["raus","rein","auf"],fix:"rausbringen: Ich bringe den Müll raus [RAUS] = na zewnątrz"},
+ {q:"Ich gehe ___.",tr:"iś GEe ___",hint:"idę na zakupy",a:"einkaufen",o:["einkaufen","schlafen","tanzen"],fix:"Ich gehe einkaufen [AJN-kaufen] = idę na zakupy"},
+ {q:"Ich ___ den Rasen.",tr:"iś ___ den RAzen",hint:"koszę trawnik",a:"mähe",o:["mähe","koche","wasche"],fix:"Ich mähe den Rasen [MEe den RAzen]"},
+ {q:"Ich decke den ___.",tr:"iś DEke den ___",hint:"nakrywam do stołu",a:"Tisch",o:["Tisch","Stuhl","Hund"],fix:"Ich decke den Tisch [TISZ] = nakrywam do stołu"},
+ {q:"Mein Hund ___ gern Karotten.",tr:"majn HUNT ___ gern kaROten",hint:"mój pies lubi marchewki",a:"isst",o:["isst","putzt","spült"],fix:"essen: er isst [IST] = on je"},
+ {q:"Ich ___ meine Katze jeden Tag.",tr:"iś ___ MAJne KAce JEden tak",hint:"karmię kota codziennie",a:"füttere",o:["füttere","repariere","räume"],fix:"Ich füttere meine Katze [FYtere]. Mirek aprobuje"}
+].map(x=>({...x,lvl:3,sub:"uzupełnij zdanie"}));
+
+const LVLNAMES={1:"Poz. 1: Pary",2:"Poz. 2: Tłumaczenie",3:"Poz. 3: Zdania"};
+const LVLINTRO={
+ 2:{easy:"Poziom 2! Widzisz niemiecki, wybierasz polski)",hard:"Poziom 2! Widzisz polski, przypominasz sobie niemiecki. Hardkor))"},
+ 3:{easy:"Finał! Całe zdania, jak na lekcji)",hard:"Finał! Zdania. Pokaż klasę)"}
+};
+
+const PRAISE=[
+ "Tak! Brawo, całuski)))","Richtig! Klaszczę szczypcami)","Świetnie, mistrzyni))",
+ "Perfekcyjnie. Jestem dumny)","Genau! Tak trzymać)","Super! Piątka będzie twoja))",
+ "Wunderbar! Przytulam)","Dokładnie tak! Jeszcze!)","Pani od niemieckiego się popłacze ze szczęścia)",
+ "Strzał w dziesiątkę))","Sehr gut! Mirek by zamruczał)","Cmok w czoło)))",
+ "Idealnie. Nic dodać, nic ująć)","Łatwizna dla ciebie, co?))","Klasa! Po prostu klasa)"
+];
+const STREAKMSG={
+ 3:"Trzy z rzędu! Seria leci))",
+ 5:"PIĘĆ z rzędu! Jesteś w gazie!)))",
+ 8:"Osiem!! Maszyna, nie dziewczyna)))",
+ 12:"Dwanaście z rzędu. Prawie się zakochałem))))",
+ 18:"OSIEMNAŚCIE. Skąd ty się taka wzięłaś?)))"
+};
+const SCOLD=[
+ "Ojej, nie tym razem((","No nie, skup się!)","Pudło! Przeczytaj podpowiedź(",
+ "Auć. Prawie, ale nie((","Nie-nie. Zapamiętaj i jedziemy dalej)","Ehh, seria przepadła((",
+ "Gdzie klikasz? Czytaj transkrypcję!(","Mirek patrzy z dezaprobatą((","Ups. No nic, następnym razem)"
+];
+const GREET={easy:"Tryb łatwy. Rozgrzewka, potem trudny)",hard:"Tryb trudny. Bez tłumaczeń, jak na lekcji. Jedziemy)"};
+
+/* ── stan ── */
+let QUIZ=[],qi=0,errors=0,score=0,streak=0,locked=false,fci=0,curMode='easy';
+const $=id=>document.getElementById(id);
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
+function goStart(){show('scrStart');}
+
+let typeTimer=null;
+function say(text){
+  clearInterval(typeTimer);const el=$('dlgText');el.textContent='';let i=0;
+  typeTimer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(typeTimer);},20);
+}
+function mood(m){
+  const sp=$('sprite');sp.classList.remove('idle','joy','mad');void sp.offsetWidth;
+  sp.classList.add(m);
+  if(m!=='idle')setTimeout(()=>{sp.classList.remove(m);sp.classList.add('idle');},950);
+}
+
+/* ── частицы с нормальными траекториями ── */
+const GLYPHS={h:['♥','♥','❤'],s:['✦','✧','★'],g:['✦','♥']};
+function burst(kind,n){
+  const fx=$('fx'),sp=$('sprite').getBoundingClientRect();
+  const ox=sp.left+sp.width/2, oy=sp.top+sp.height*0.25;
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    const cls=kind==='mix'?(Math.random()>0.5?'h':'s'):kind;
+    d.className='p '+cls;
+    d.textContent=GLYPHS[cls][Math.floor(Math.random()*GLYPHS[cls].length)];
+    /* веер: угол от -150 до -30 градусов, чтобы летели вверх дугой */
+    const ang=(-150+Math.random()*120)*Math.PI/180;
+    const dist=70+Math.random()*90;
+    d.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(0)+'px');
+    d.style.setProperty('--dy',(Math.sin(ang)*dist-30).toFixed(0)+'px');
+    d.style.setProperty('--rot',((Math.random()*70-35)).toFixed(0)+'deg');
+    d.style.setProperty('--sc',(0.7+Math.random()*0.5).toFixed(2));
+    d.style.setProperty('--dur',(1.05+Math.random()*0.5).toFixed(2)+'s');
+    d.style.setProperty('--del',(Math.random()*0.22).toFixed(2)+'s');
+    d.style.left=ox+'px';d.style.top=oy+'px';
+    d.style.fontSize=(15+Math.random()*9)+'px';
+    fx.appendChild(d);setTimeout(()=>d.remove(),2200);
+  }
+}
+function confetti(){
+  const colors=['#d97757','#f2b05e','#6fae5c','#ff7b9c','#fff4e4'];
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration=(2.2+Math.random()*2.5)+'s';
+    c.style.animationDelay=(Math.random()*1.5)+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5500);
+  }
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+/* ── quiz ── */
+function startQuiz(mode){
+  curMode=mode;QUIZ=[...L1,...buildL2(mode),...L3];
+  qi=0;errors=0;score=0;streak=0;
+  show('scrQuiz');mood('idle');say(GREET[mode]);renderQ();
+}
+function renderQ(){
+  locked=false;const q=QUIZ[qi];
+  $('hudLvl').textContent=LVLNAMES[q.lvl]+(curMode==='hard'?' · hard':'');
+  $('hudScore').textContent=score+'/'+QUIZ.length;
+  updStreak();
+  $('pfill').style.width=(qi/QUIZ.length*100)+'%';
+  $('qtext').textContent=q.q;
+  $('qsub').textContent=q.sub;
+  let trline=q.tr?'['+q.tr+']':'';
+  if(curMode==='easy'&&q.hint)trline+=(trline?' · ':'')+q.hint;
+  $('qtr').textContent=trline;
+  $('qtr').style.display=trline?'block':'none';
+  $('fix').style.display='none';$('nextBtn').style.display='none';
+  const box=$('opts');box.innerHTML='';
+  shuffle(q.o).forEach(opt=>{
+    const b=document.createElement('button');b.className='opt';
+    let side='';
+    if(TR[opt]){side='['+TR[opt]+']';if(curMode==='easy'&&PL[opt])side+=' · '+PL[opt];}
+    b.innerHTML='<span class="w">'+opt+'</span>'+(side?'<span class="t">'+side+'</span>':'');
+    b.onclick=()=>answer(b,opt,q);box.appendChild(b);
+  });
+  const card=$('qcard');card.style.animation='none';void card.offsetWidth;card.style.animation='';
+}
+function updStreak(){
+  const el=$('hudStreak');
+  if(streak>=2){el.textContent='♥ seria: '+streak;el.classList.add('on');}
+  else el.classList.remove('on');
+}
+function answer(btn,opt,q){
+  if(locked)return;locked=true;
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(opt===q.a){
+    btn.classList.add('ok');score++;streak++;
+    $('hudScore').textContent=score+'/'+QUIZ.length;updStreak();
+    mood('joy');
+    say(STREAKMSG[streak]||pick(PRAISE));
+    burst('mix',streak>=5?13:9);
+    setTimeout(nextQ,1100);
+  }else{
+    btn.classList.add('bad');errors++;streak=0;updStreak();
+    document.querySelectorAll('.opt').forEach(b=>{if(b.querySelector('.w').textContent===q.a)b.classList.add('ok');});
+    mood('mad');say(pick(SCOLD));
+    $('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),450);
+    const f=$('fix');f.innerHTML='<b>Zapamiętaj:</b> '+q.fix;f.style.display='block';
+    $('nextBtn').style.display='block';
+  }
+}
+function nextQ(){
+  const prevLvl=QUIZ[qi].lvl;
+  qi++;
+  if(qi>=QUIZ.length){finish();return;}
+  renderQ();
+  const nl=QUIZ[qi].lvl;
+  if(nl!==prevLvl&&LVLINTRO[nl])say(LVLINTRO[nl][curMode]);
+}
+
+/* ── final ── */
+function finish(){
+  show('scrEnd');const box=$('finalBox');
+  const pct=Math.round(score/QUIZ.length*100);
+  if(errors===0){
+    confetti();
+    const hardNote=curMode==='hard'?'<p style="opacity:.8;font-size:13px">I to w trybie trudnym. Chylę czoła, którego nie mam)</p>':'<p style="opacity:.8;font-size:13px">A teraz to samo w trybie trudnym, dasz radę?))</p>';
+    box.innerHTML=`
+      <div class="bigclawd">${clawdSVG}</div>
+      <h2>BEZ ŻADNEGO BŁĘDU</h2>
+      <div class="scorebox">${score}/${QUIZ.length}</div>
+      <div class="cert">
+        <div class="stamp">★ Oficjalny dokument ★</div>
+        <h3>Gratulacje!</h3>
+        <p>Zostałaś przyjęta do pracy jako pomoc domowa u niemieckiego inżyniera Anthropic.</p>
+        <p style="margin-top:7px;font-size:11.5px;color:var(--muted)">Obowiązki: Fenster putzen, Katze füttern, den Tisch decken. Wynagrodzenie: buziaki)))</p>
+      </div>
+      ${hardNote}
+      <button class="btn" onclick="startQuiz(curMode==='easy'?'hard':curMode)">${curMode==='easy'?'Tryb trudny':'Jeszcze raz'}</button>
+      <button class="btn ghost" onclick="goStart()">Menu</button>`;
+  }else{
+    const msg=errors<=3?'Prawie idealnie! Jeszcze jedno podejście i będzie czyste zwycięstwo)':
+            errors<=7?'Nieźle, ale wiem, że stać cię na więcej. Jeszcze raz))':
+            'Spokojnie, bez paniki. Przejrzyj fiszki i wracaj. Poczekam(';
+    box.innerHTML=`
+      <div class="bigclawd">${clawdSVG}</div>
+      <h2>Wynik</h2>
+      <div class="scorebox">${score}/${QUIZ.length}</div>
+      <p style="opacity:.85;font-size:14px">${pct}% poprawnych, błędy: ${errors}</p>
+      <p style="max-width:320px;font-size:14px">${msg}</p>
+      <button class="btn" onclick="startQuiz(curMode)">Jeszcze raz</button>
+      <button class="btn ghost" onclick="startCards()">Powtórz słówka</button>
+      <button class="btn ghost" onclick="goStart()">Menu</button>`;
+  }
+}
+
+/* ── fiszki ── */
+function startCards(){fci=0;show('scrCards');renderCard();}
+function renderCard(){
+  $('fcard').classList.remove('flip');
+  const c=cards[fci];
+  $('fde').textContent=c[0];$('fpl').textContent=c[1];$('fru').textContent=c[2];$('ftr').textContent='['+c[3]+']';
+  $('fcount').textContent=(fci+1)+' / '+cards.length;
+}
+function flipCard(){$('fcard').classList.toggle('flip');}
+function nextCard(){fci=(fci+1)%cards.length;renderCard();}
+function prevCard(){fci=(fci-1+cards.length)%cards.length;renderCard();}
+</script>
+</body>
+</html>

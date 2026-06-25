@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ловля светящихся бабочек</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; overflow: hidden; font-family: 'Georgia', serif; }
+canvas { display: block; }
+
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#score-display {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(5, 3, 15, 0.65);
+  border: 1px solid rgba(180, 130, 255, 0.35);
+  border-radius: 60px;
+  padding: 10px 28px 10px 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 30px rgba(140, 80, 255, 0.2), inset 0 0 20px rgba(140, 80, 255, 0.05);
+}
+
+#score-label {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(200, 170, 255, 0.7);
+}
+
+#score-number {
+  font-size: 36px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 20px rgba(200, 150, 255, 0.9), 0 0 40px rgba(150, 100, 255, 0.5);
+  min-width: 50px;
+  text-align: center;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+#score-number.pop {
+  transform: scale(1.4);
+}
+
+.butterfly-icon {
+  font-size: 22px;
+  filter: drop-shadow(0 0 8px rgba(200,150,255,0.8));
+  animation: flutter-icon 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes flutter-icon {
+  from { transform: scaleX(1) rotate(-5deg); }
+  to { transform: scaleX(0.7) rotate(5deg); }
+}
+
+#crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+#crosshair svg {
+  opacity: 0.7;
+  transition: opacity 0.2s, transform 0.2s;
+  filter: drop-shadow(0 0 4px rgba(200,180,255,0.8));
+}
+
+#crosshair.hover svg {
+  opacity: 1;
+  transform: scale(1.3);
+  filter: drop-shadow(0 0 10px rgba(220,180,255,1));
+}
+
+#catch-msg {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+  font-size: 28px;
+  color: #fff;
+  text-shadow: 0 0 20px currentColor;
+  opacity: 0;
+  transition: opacity 0.1s;
+  font-style: italic;
+  letter-spacing: 0.05em;
+}
+
+#instructions {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(200,180,255,0.55);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 0 10px rgba(150,100,255,0.4);
+  transition: opacity 1s;
+}
+
+#catch-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+
+.catch-particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: particle-fly var(--dur) ease-out forwards;
+}
+
+@keyframes particle-fly {
+  0% { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+}
+
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 1, 12, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  color: white;
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+
+#intro-screen h1 {
+  font-size: clamp(28px, 5vw, 52px);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+  text-shadow: 0 0 30px rgba(200,150,255,0.8), 0 0 60px rgba(150,100,255,0.4);
+  color: #e8d4ff;
+}
+
+#intro-screen p {
+  font-size: 15px;
+  color: rgba(200,180,255,0.65);
+  margin-bottom: 36px;
+  letter-spacing: 0.1em;
+}
+
+#start-btn {
+  background: rgba(140,80,255,0.15);
+  border: 1.5px solid rgba(180,130,255,0.5);
+  color: #e0d0ff;
+  font-family: 'Georgia', serif;
+  font-size: 17px;
+  letter-spacing: 0.15em;
+  padding: 14px 40px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(140,80,255,0.2);
+}
+
+#start-btn:hover {
+  background: rgba(160,100,255,0.3);
+  box-shadow: 0 0 50px rgba(160,110,255,0.5);
+  transform: scale(1.04);
+}
+
+.intro-butterfly {
+  font-size: 48px;
+  margin-bottom: 20px;
+  animation: flutter-icon 1.2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 15px rgba(200,150,255,0.9));
+}
+</style>
+</head>
+<body>
+
+<div id="intro-screen">
+  <div class="intro-butterfly">🦋</div>
+  <h1>Ночные бабочки</h1>
+  <p>Лови светящихся бабочек в ночном лесу</p>
+  <button id="start-btn" onclick="startGame()">Начать</button>
+</div>
+
+<div id="hud">
+  <div id="score-display">
+    <span class="butterfly-icon">🦋</span>
+    <span id="score-label">Поймано</span>
+    <span id="score-number">0</span>
+  </div>
+</div>
+
+<div id="crosshair">
+  <svg width="32" height="32" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="7" fill="none" stroke="rgba(220,190,255,0.9)" stroke-width="1.5"/>
+    <line x1="16" y1="2" x2="16" y2="10" stroke="rgba(220,190,255,0.7)" stroke-width="1.2"/>
+    <line x1="16" y1="22" x2="16" y2="30" stroke="rgba(220,190,255,0.7)" stroke-width="1.2"/>
+    <line x1="2" y1="16" x2="10" y2="16" stroke="rgba(220,190,255,0.7)" stroke-width="1.2"/>
+    <line x1="22" y1="16" x2="30" y2="16" stroke="rgba(220,190,255,0.7)" stroke-width="1.2"/>
+  </svg>
+</div>
+
+<div id="catch-msg"></div>
+<div id="catch-particles"></div>
+<div id="instructions">Двигай мышью · Кликни по бабочке</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ──────────────────────────────────────────────
+//  CORE SETUP
+// ──────────────────────────────────────────────
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.05, 600);
+camera.position.set(0, 1.7, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.6;
+document.body.appendChild(renderer.domElement);
+
+// ──────────────────────────────────────────────
+//  SCENE BACKGROUND & FOG
+// ──────────────────────────────────────────────
+scene.background = new THREE.Color(0x01020a);
+scene.fog = new THREE.FogExp2(0x020510, 0.032);
+
+// ──────────────────────────────────────────────
+//  LIGHTING
+// ──────────────────────────────────────────────
+const ambientLight = new THREE.AmbientLight(0x08091a, 1.8);
+scene.add(ambientLight);
+
+// Moon directional
+const moonLight = new THREE.DirectionalLight(0x8899cc, 0.9);
+moonLight.position.set(-40, 60, -80);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(2048, 2048);
+moonLight.shadow.camera.near = 1;
+moonLight.shadow.camera.far = 200;
+moonLight.shadow.camera.left = -60;
+moonLight.shadow.camera.right = 60;
+moonLight.shadow.camera.top = 60;
+moonLight.shadow.camera.bottom = -60;
+moonLight.shadow.bias = -0.001;
+scene.add(moonLight);
+
+// Subtle fill light from below (reflected moonlight)
+const fillLight = new THREE.HemisphereLight(0x0a0e20, 0x050815, 0.4);
+scene.add(fillLight);
+
+// ──────────────────────────────────────────────
+//  GROUND
+// ──────────────────────────────────────────────
+const groundGeo = new THREE.CircleGeometry(120, 64);
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x0a1208 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Grass tufts using instanced mesh
+function createGrassTuft() {
+  const group = new THREE.Group();
+  const bladeMat = new THREE.MeshLambertMaterial({ color: 0x0d1a08, side: THREE.DoubleSide });
+  for (let i = 0; i < 4; i++) {
+    const bladeGeo = new THREE.PlaneGeometry(0.06, 0.25 + Math.random() * 0.15);
+    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+    blade.rotation.y = (i / 4) * Math.PI;
+    blade.rotation.z = (Math.random() - 0.5) * 0.4;
+    blade.position.y = 0.12;
+    group.add(blade);
+  }
+  return group;
+}
+
+for (let i = 0; i < 350; i++) {
+  const tuft = createGrassTuft();
+  const angle = Math.random() * Math.PI * 2;
+  const r = 3 + Math.random() * 35;
+  tuft.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+  tuft.rotation.y = Math.random() * Math.PI * 2;
+  scene.add(tuft);
+}
+
+// ──────────────────────────────────────────────
+//  MOON
+// ──────────────────────────────────────────────
+const moonGeo = new THREE.SphereGeometry(6, 32, 32);
+const moonMat = new THREE.MeshBasicMaterial({ color: 0xf0e8d0 });
+const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+moonMesh.position.set(-80, 65, -140);
+scene.add(moonMesh);
+
+// Moon glow halo
+const moonHaloGeo = new THREE.SphereGeometry(9, 16, 16);
+const moonHaloMat = new THREE.MeshBasicMaterial({
+  color: 0xd0d8f0,
+  transparent: true,
+  opacity: 0.08,
+  side: THREE.BackSide
+});
+moonMesh.add(new THREE.Mesh(moonHaloGeo, moonHaloMat));
+
+// ──────────────────────────────────────────────
+//  STARS
+// ──────────────────────────────────────────────
+const starPositions = [];
+for (let i = 0; i < 1800; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(Math.random() * 0.85); // upper hemisphere only
+  const r = 280;
+  starPositions.push(
+    r * Math.sin(phi) * Math.cos(theta),
+    r * Math.cos(phi),
+    r * Math.sin(phi) * Math.sin(theta)
+  );
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+const starMat = new THREE.PointsMaterial({
+  color: 0xdde8ff,
+  size: 0.7,
+  sizeAttenuation: true,
+  transparent: true,
+  opacity: 0.9
+});
+scene.add(new THREE.Points(starGeo, starMat));
+
+// ──────────────────────────────────────────────
+//  TREES
+// ──────────────────────────────────────────────
+function createTree(x, z, scale = 1) {
+  const group = new THREE.Group();
+
+  // trunk
+  const trunkH = (3 + Math.random() * 2) * scale;
+  const trunkGeo = new THREE.CylinderGeometry(0.12 * scale, 0.2 * scale, trunkH, 8);
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x1a1008 });
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+  trunk.position.y = trunkH / 2;
+  trunk.castShadow = true;
+  group.add(trunk);
+
+  // foliage layers
+  const foliageColor = new THREE.Color(0x050d04).lerp(new THREE.Color(0x0a1808), Math.random());
+  const foliageMat = new THREE.MeshLambertMaterial({ color: foliageColor, transparent: true, opacity: 0.92 });
+  const layers = 3 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < layers; i++) {
+    const r = (1.8 - i * 0.3) * scale;
+    const h = (1.4 + Math.random() * 0.6) * scale;
+    const geo = new THREE.ConeGeometry(r, h, 7 + i);
+    const mesh = new THREE.Mesh(geo, foliageMat);
+    mesh.position.y = trunkH + i * h * 0.55 - 0.1;
+    mesh.rotation.y = Math.random() * Math.PI;
+    mesh.castShadow = true;
+    group.add(mesh);
+  }
+
+  group.position.set(x, 0, z);
+  return group;
+}
+
+// Ring of trees around the clearing
+const treeRing = [
+  [8, -12], [-9, -14], [14, -7], [-13, -6], [10, -20], [-12, -18],
+  [17, -24], [-16, -22], [5, -26], [-7, -28], [20, -16], [-20, -12],
+  [22, -8], [-22, -5], [18, 5], [-17, 4], [12, 10], [-11, 12],
+  [7, 16], [-8, 18], [14, 22], [-15, 20], [22, 20], [-24, 16],
+  [25, -5], [-26, -10], [26, -30], [-27, -26], [0, -30], [5, -35],
+  [-5, -32], [20, -35], [-20, -34]
+];
+
+treeRing.forEach(([x, z]) => {
+  const sc = 0.7 + Math.random() * 0.7;
+  scene.add(createTree(x, z, sc));
+});
+
+// ──────────────────────────────────────────────
+//  BUSHES
+// ──────────────────────────────────────────────
+function createBush(x, z, r = 0.8) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ color: 0x081206 });
+  const spheres = 3 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < spheres; i++) {
+    const sr = r * (0.5 + Math.random() * 0.5);
+    const geo = new THREE.SphereGeometry(sr, 7, 6);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(
+      (Math.random() - 0.5) * r * 1.2,
+      sr * 0.5,
+      (Math.random() - 0.5) * r * 1.2
+    );
+    mesh.castShadow = true;
+    group.add(mesh);
+  }
+  group.position.set(x, 0, z);
+  return group;
+}
+
+const bushPositions = [
+  [4, -5], [-5, -4], [6, -8], [-7, -7], [3, -10], [-4, -12],
+  [8, -3], [-6, -2], [5, 3], [-4, 5], [7, 7], [-8, 6],
+  [2, -15], [-3, -13], [9, -15], [10, 2], [-11, 1]
+];
+bushPositions.forEach(([x, z]) => {
+  scene.add(createBush(x, z, 0.5 + Math.random() * 0.6));
+});
+
+// ──────────────────────────────────────────────
+//  FIREFLIES (ambient)
+// ──────────────────────────────────────────────
+const fireflies = [];
+for (let i = 0; i < 25; i++) {
+  const ffGeo = new THREE.SphereGeometry(0.04, 6, 6);
+  const hue = Math.random();
+  const ffMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color().setHSL(0.3 + Math.random() * 0.2, 1, 0.7),
+    transparent: true,
+    opacity: 0.8
+  });
+  const ff = new THREE.Mesh(ffGeo, ffMat);
+  const angle = Math.random() * Math.PI * 2;
+  const r = 2 + Math.random() * 10;
+  ff.position.set(
+    Math.cos(angle) * r,
+    0.3 + Math.random() * 1.5,
+    Math.sin(angle) * r
+  );
+  ff.userData = {
+    basePos: ff.position.clone(),
+    speed: 0.3 + Math.random() * 0.5,
+    phase: Math.random() * Math.PI * 2,
+    ampX: 0.3 + Math.random() * 0.4,
+    ampY: 0.15 + Math.random() * 0.2,
+    ampZ: 0.3 + Math.random() * 0.4
+  };
+  scene.add(ff);
+  fireflies.push(ff);
+}
+
+// ──────────────────────────────────────────────
+//  BUTTERFLY SYSTEM
+// ──────────────────────────────────────────────
+const BUTTERFLY_COLORS = [
+  { body: 0x9b4dff, wing: 0xb060ff, glow: 0xc080ff, name: 'Фиолетовая' },
+  { body: 0xff4da8, wing: 0xff66bb, glow: 0xff99dd, name: 'Розовая' },
+  { body: 0x00e5ff, wing: 0x33eeff, glow: 0x88f5ff, name: 'Голубая' },
+  { body: 0xffaa00, wing: 0xffcc33, glow: 0xffe080, name: 'Золотая' },
+  { body: 0x00ff88, wing: 0x33ffaa, glow: 0x88ffcc, name: 'Изумрудная' },
+  { body: 0xff3333, wing: 0xff5555, glow: 0xff9999, name: 'Рубиновая' },
+];
+
+function createButterflyWingShape(side) {
+  const shape = new THREE.Shape();
+  // Detailed butterfly wing - upper lobe
+  if (side === 'left') {
+    shape.moveTo(0, 0);
+    shape.bezierCurveTo(-0.05, 0.12, -0.45, 0.38, -0.5, 0.28);
+    shape.bezierCurveTo(-0.62, 0.08, -0.58, -0.08, -0.48, -0.1);
+    shape.bezierCurveTo(-0.38, -0.12, -0.32, 0.0, -0.25, 0.05);
+    // Lower lobe
+    shape.bezierCurveTo(-0.3, -0.05, -0.35, -0.28, -0.28, -0.38);
+    shape.bezierCurveTo(-0.2, -0.45, -0.08, -0.3, -0.04, -0.18);
+    shape.bezierCurveTo(-0.02, -0.1, 0, -0.05, 0, 0);
+  } else {
+    shape.moveTo(0, 0);
+    shape.bezierCurveTo(0.05, 0.12, 0.45, 0.38, 0.5, 0.28);
+    shape.bezierCurveTo(0.62, 0.08, 0.58, -0.08, 0.48, -0.1);
+    shape.bezierCurveTo(0.38, -0.12, 0.32, 0.0, 0.25, 0.05);
+    shape.bezierCurveTo(0.3, -0.05, 0.35, -0.28, 0.28, -0.38);
+    shape.bezierCurveTo(0.2, -0.45, 0.08, -0.3, 0.04, -0.18);
+    shape.bezierCurveTo(0.02, -0.1, 0, -0.05, 0, 0);
+  }
+  return shape;
+}
+
+function createButterfly(colorSet) {
+  const group = new THREE.Group();
+
+  const wingMat = new THREE.MeshBasicMaterial({
+    color: colorSet.wing,
+    transparent: true,
+    opacity: 0.55,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  const wingGlowMat = new THREE.MeshBasicMaterial({
+    color: colorSet.glow,
+    transparent: true,
+    opacity: 0.25,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Left wing
+  const lShape = createButterflyWingShape('left');
+  const lGeo = new THREE.ShapeGeometry(lShape, 12);
+  const lWing = new THREE.Mesh(lGeo, wingMat.clone());
+  lWing.position.x = -0.01;
+
+  const lGlowGeo = new THREE.ShapeGeometry(lShape, 8);
+  const lGlow = new THREE.Mesh(lGlowGeo, wingGlowMat.clone());
+  lGlow.position.x = -0.015;
+  lGlow.scale.set(1.15, 1.15, 1.15);
+
+  // Right wing
+  const rShape = createButterflyWingShape('right');
+  const rGeo = new THREE.ShapeGeometry(rShape, 12);
+  const rWing = new THREE.Mesh(rGeo, wingMat.clone());
+  rWing.position.x = 0.01;
+
+  const rGlowGeo = new THREE.ShapeGeometry(rShape, 8);
+  const rGlow = new THREE.Mesh(rGlowGeo, wingGlowMat.clone());
+  rGlow.position.x = 0.015;
+  rGlow.scale.set(1.15, 1.15, 1.15);
+
+  // Body
+  const bodyGeo = new THREE.CapsuleGeometry(0.022, 0.22, 4, 8);
+  const bodyMat = new THREE.MeshBasicMaterial({ color: colorSet.body });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.rotation.x = Math.PI / 2;
+
+  // Head
+  const headGeo = new THREE.SphereGeometry(0.03, 8, 6);
+  const head = new THREE.Mesh(headGeo, bodyMat);
+  head.position.z = 0.14;
+
+  // Antennae
+  const antMat = new THREE.LineBasicMaterial({ color: colorSet.glow, transparent: true, opacity: 0.8 });
+  for (let s = -1; s <= 1; s += 2) {
+    const pts = [
+      new THREE.Vector3(0, 0, 0.14),
+      new THREE.Vector3(s * 0.06, 0.1, 0.22),
+      new THREE.Vector3(s * 0.09, 0.14, 0.26),
+    ];
+    const antGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const ant = new THREE.Line(antGeo, antMat);
+    group.add(ant);
+
+    // tip ball
+    const tipGeo = new THREE.SphereGeometry(0.012, 4, 4);
+    const tipMat = new THREE.MeshBasicMaterial({ color: colorSet.glow });
+    const tip = new THREE.Mesh(tipGeo, tipMat);
+    tip.position.set(s * 0.09, 0.14, 0.26);
+    group.add(tip);
+  }
+
+  // Wing veins
+  const veinMat = new THREE.LineBasicMaterial({
+    color: colorSet.glow,
+    transparent: true,
+    opacity: 0.45
+  });
+
+  function addVeins(side) {
+    const sign = side === 'left' ? -1 : 1;
+    const veinLines = [
+      [[0,0,0],[sign*0.28, 0.15, 0],[sign*0.48, 0.22, 0]],
+      [[0,0,0],[sign*0.35, 0.0, 0],[sign*0.55, -0.02, 0]],
+      [[0,0,0],[sign*0.2, -0.2, 0],[sign*0.28, -0.35, 0]],
+      [[sign*0.15, 0.08, 0],[sign*0.38, 0.04, 0]],
+    ];
+    veinLines.forEach(pts => {
+      const vGeo = new THREE.BufferGeometry().setFromPoints(
+        pts.map(p => new THREE.Vector3(...p))
+      );
+      group.add(new THREE.Line(vGeo, veinMat));
+    });
+  }
+  addVeins('left');
+  addVeins('right');
+
+  // Point light for glow
+  const ptLight = new THREE.PointLight(colorSet.glow, 1.2, 2.5);
+  group.add(ptLight);
+
+  group.add(lWing, lGlow, rWing, rGlow, body, head);
+
+  group.userData = {
+    lWing, rWing, lGlow, rGlow,
+    ptLight,
+    flapPhase: Math.random() * Math.PI * 2,
+    flapSpeed: 4 + Math.random() * 3,
+    colorSet,
+    // flight path
+    flightCenter: new THREE.Vector3(),
+    flightRadius: 1.5 + Math.random() * 2.5,
+    flightHeight: 0.6 + Math.random() * 1.8,
+    flightSpeed: 0.3 + Math.random() * 0.4,
+    flightAngle: Math.random() * Math.PI * 2,
+    vertPhase: Math.random() * Math.PI * 2,
+    vertAmp: 0.2 + Math.random() * 0.4,
+    caught: false,
+    catchAnim: 0,
+  };
+
+  return group;
+}
+
+// Spawn butterflies
+const butterflies = [];
+const MAX_BUTTERFLIES = 12;
+
+function spawnButterfly() {
+  if (butterflies.length >= MAX_BUTTERFLIES) return;
+
+  const colorSet = BUTTERFLY_COLORS[Math.floor(Math.random() * BUTTERFLY_COLORS.length)];
+  const bf = createButterfly(colorSet);
+
+  const angle = Math.random() * Math.PI * 2;
+  const r = 2 + Math.random() * 8;
+  bf.userData.flightCenter.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+  bf.position.copy(bf.userData.flightCenter);
+  bf.position.y = bf.userData.flightHeight;
+
+  scene.add(bf);
+  butterflies.push(bf);
+}
+
+for (let i = 0; i < MAX_BUTTERFLIES; i++) spawnButterfly();
+
+// ──────────────────────────────────────────────
+//  CAMERA LOOK CONTROLS
+// ──────────────────────────────────────────────
+let yaw = 0, pitch = 0;
+let isPointerLocked = false;
+let gameStarted = false;
+let score = 0;
+
+function startGame() {
+  document.getElementById('intro-screen').style.display = 'none';
+  gameStarted = true;
+  renderer.domElement.requestPointerLock();
+}
+
+document.addEventListener('pointerlockchange', () => {
+  isPointerLocked = document.pointerLockElement === renderer.domElement;
+});
+
+renderer.domElement.addEventListener('click', () => {
+  if (gameStarted && !isPointerLocked) {
+    renderer.domElement.requestPointerLock();
+  }
+});
+
+document.addEventListener('mousemove', e => {
+  if (!isPointerLocked) return;
+  yaw -= e.movementX * 0.002;
+  pitch -= e.movementY * 0.002;
+  pitch = Math.max(-Math.PI * 0.45, Math.min(Math.PI * 0.45, pitch));
+});
+
+// ──────────────────────────────────────────────
+//  CATCH DETECTION (click)
+// ──────────────────────────────────────────────
+const raycaster = new THREE.Raycaster();
+const center = new THREE.Vector2(0, 0);
+const catchMsgEl = document.getElementById('catch-msg');
+const particleContainer = document.getElementById('catch-particles');
+
+const CATCH_MSGS = [
+  'Поймана! ✨', 'Красавица! 🦋', 'Есть! ✨',
+  'Поймал! 💫', 'Ещё одна! ✨', 'Великолепно! 🌙'
+];
+
+function showCatchMsg(color) {
+  catchMsgEl.textContent = CATCH_MSGS[Math.floor(Math.random() * CATCH_MSGS.length)];
+  catchMsgEl.style.color = '#' + new THREE.Color(color).getHexString();
+  catchMsgEl.style.opacity = '1';
+  setTimeout(() => { catchMsgEl.style.opacity = '0'; }, 900);
+}
+
+function spawnCatchParticles(screenX, screenY, color) {
+  const hex = '#' + new THREE.Color(color).getHexString();
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'catch-particle';
+    const size = 4 + Math.random() * 6;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 80;
+    p.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${screenX}px; top: ${screenY}px;
+      background: ${hex};
+      box-shadow: 0 0 ${size * 2}px ${hex};
+      --tx: ${Math.cos(angle) * dist}px;
+      --ty: ${Math.sin(angle) * dist}px;
+      --dur: ${0.5 + Math.random() * 0.5}s;
+    `;
+    particleContainer.appendChild(p);
+    setTimeout(() => p.remove(), 1200);
+  }
+}
+
+function tryToCatch() {
+  if (!gameStarted) return;
+
+  raycaster.setFromCamera(center, camera);
+  const targets = [];
+  butterflies.forEach(bf => {
+    if (!bf.userData.caught) {
+      bf.traverse(child => {
+        if (child.isMesh) targets.push(child);
+      });
+    }
+  });
+
+  const hits = raycaster.intersectObjects(targets, false);
+  if (hits.length === 0) return;
+
+  // Find which butterfly was hit
+  const hitObj = hits[0].object;
+  let caught = null;
+  butterflies.forEach(bf => {
+    if (!bf.userData.caught) {
+      bf.traverse(child => { if (child === hitObj) caught = bf; });
+    }
+  });
+
+  if (!caught) return;
+
+  caught.userData.caught = true;
+  caught.userData.catchAnim = 0;
+  score++;
+
+  const scoreEl = document.getElementById('score-number');
+  scoreEl.textContent = score;
+  scoreEl.classList.remove('pop');
+  void scoreEl.offsetWidth;
+  scoreEl.classList.add('pop');
+  setTimeout(() => scoreEl.classList.remove('pop'), 200);
+
+  // Particles at screen center
+  spawnCatchParticles(innerWidth / 2, innerHeight / 2, caught.userData.colorSet.glow);
+  showCatchMsg(caught.userData.colorSet.glow);
+
+  // Replace after delay
+  setTimeout(() => {
+    scene.remove(caught);
+    butterflies.splice(butterflies.indexOf(caught), 1);
+    spawnButterfly();
+  }, 1400);
+}
+
+renderer.domElement.addEventListener('click', tryToCatch);
+
+// ──────────────────────────────────────────────
+//  HOVER DETECTION
+// ──────────────────────────────────────────────
+const crosshairEl = document.getElementById('crosshair');
+
+// ──────────────────────────────────────────────
+//  ANIMATION LOOP
+// ──────────────────────────────────────────────
+const clock = new THREE.Clock();
+let hovering = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const dt = clock.getDelta ? 0.016 : 0.016;
+
+  // Camera orientation
+  const euler = new THREE.Euler(pitch, yaw, 0, 'YXZ');
+  camera.quaternion.setFromEuler(euler);
+
+  // Butterflies
+  butterflies.forEach(bf => {
+    const ud = bf.userData;
+
+    if (ud.caught) {
+      // Catch animation: spiral upward then fade
+      ud.catchAnim += 0.05;
+      bf.position.y += 0.04;
+      bf.rotation.y += 0.2;
+      bf.position.x += Math.cos(t * 6) * 0.02;
+      const scale = 1 - ud.catchAnim * 0.7;
+      bf.scale.setScalar(Math.max(0.01, scale));
+      bf.traverse(child => {
+        if (child.isMesh && child.material.transparent) {
+          child.material.opacity *= 0.97;
+        }
+      });
+      return;
+    }
+
+    // Flight path (figure-8 + sinusoidal vertical)
+    ud.flightAngle += ud.flightSpeed * 0.016;
+    const fx = ud.flightCenter.x + Math.cos(ud.flightAngle) * ud.flightRadius;
+    const fz = ud.flightCenter.z + Math.sin(ud.flightAngle * 0.7) * ud.flightRadius;
+    const fy = ud.flightHeight + Math.sin(t * 1.1 + ud.vertPhase) * ud.vertAmp;
+
+    bf.position.set(fx, fy, fz);
+
+    // Orient toward direction of travel
+    const dx = -Math.sin(ud.flightAngle) * ud.flightSpeed;
+    const dz = Math.cos(ud.flightAngle * 0.7) * ud.flightSpeed;
+    if (Math.abs(dx) + Math.abs(dz) > 0.001) {
+      const targetAngle = Math.atan2(dx, dz);
+      bf.rotation.y = targetAngle;
+    }
+
+    // Wing flap
+    const flapAng = Math.sin(t * ud.flapSpeed + ud.flapPhase) * 0.9;
+    ud.lWing.rotation.y = flapAng;
+    ud.rWing.rotation.y = -flapAng;
+    ud.lGlow.rotation.y = flapAng * 1.05;
+    ud.rGlow.rotation.y = -flapAng * 1.05;
+
+    // Glow pulse
+    const pulse = 0.8 + Math.sin(t * 3 + ud.flapPhase) * 0.4;
+    ud.ptLight.intensity = pulse * 1.2;
+
+    // Wing opacity shimmer
+    const shimmer = 0.45 + Math.sin(t * ud.flapSpeed + ud.flapPhase) * 0.15;
+    ud.lWing.material.opacity = shimmer;
+    ud.rWing.material.opacity = shimmer;
+  });
+
+  // Fireflies
+  fireflies.forEach(ff => {
+    const ud = ff.userData;
+    const tp = t * ud.speed + ud.phase;
+    ff.position.x = ud.basePos.x + Math.sin(tp * 1.3) * ud.ampX;
+    ff.position.y = ud.basePos.y + Math.sin(tp * 0.9) * ud.ampY;
+    ff.position.z = ud.basePos.z + Math.cos(tp * 1.1) * ud.ampZ;
+    ff.material.opacity = 0.4 + Math.sin(tp * 2.5) * 0.4;
+  });
+
+  // Hover detection
+  raycaster.setFromCamera(center, camera);
+  const checkTargets = [];
+  butterflies.forEach(bf => {
+    if (!bf.userData.caught) {
+      bf.traverse(child => { if (child.isMesh) checkTargets.push(child); });
+    }
+  });
+  const hovered = raycaster.intersectObjects(checkTargets, false).length > 0;
+  if (hovered !== hovering) {
+    hovering = hovered;
+    crosshairEl.classList.toggle('hover', hovered);
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

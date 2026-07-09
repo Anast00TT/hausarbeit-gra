@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>One Day in Sanrio Town ★ a fan-made journey</title>
+<meta name="description" content="An unofficial fan site spending one full day with Cinnamoroll, Gudetama and Kuromi — everything hand-drawn in CSS & SVG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 6l11 30 32 1-25 20 9 31-27-18-27 18 9-31L7 37l32-1z' fill='%23ff7bb0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500;600;700&family=Bungee&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   ONE DAY IN SANRIO TOWN — hand-built, zero images, zero libraries
+   ================================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+html,body{overflow-x:clip}
+body{
+  font-family:'Fredoka',system-ui,sans-serif;
+  background:#fdeff5;color:#3a2b4f;
+  line-height:1.6;-webkit-tap-highlight-color:transparent;
+  min-width:320px;
+}
+img,svg{max-width:100%;height:auto;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:3px dashed #ff7bb0;outline-offset:3px;border-radius:6px}
+::selection{background:#ff7bb0;color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+:root{
+  --cursor-c:#ff7bb0;
+  --dawn1:#ffd9e8; --dawn2:#ffe9d6; --dawn3:#bfe3ff;
+  --c-bg:#b7e0ff;  --c-bg2:#eaf7ff; --c-ink:#28517c; --c-accent:#3f92d2; --c-pink:#ffc2d8;
+  --g-bg:#ffe6a1;  --g-bg2:#fff6d9; --g-ink:#6b4c12; --g-accent:#f0a41d; --g-deep:#d98324;
+  --k-bg:#170b26;  --k-bg2:#241238; --k-pink:#ff2d95; --k-purple:#a25dff; --k-ink:#f4ebff;
+  --night:#0d0618;
+}
+
+/* ---------- custom cursor ---------- */
+.cursor-dot,.cursor-ring{display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:90;will-change:transform}
+.cursor-dot{width:9px;height:9px;border-radius:50%;background:var(--cursor-c)}
+.cursor-ring{width:38px;height:38px;border-radius:50%;border:2px solid var(--cursor-c);opacity:.55;
+  transition:width .28s,height .28s,opacity .28s,border-radius .28s,border-color .28s}
+body.cursor-hot .cursor-ring{width:58px;height:58px;opacity:.95;border-radius:38% 62% 55% 45% / 50% 40% 60% 50%}
+@media (hover:hover) and (pointer:fine){
+  body.has-cursor{cursor:none}
+  body.has-cursor a,body.has-cursor button,body.has-cursor .hotspot{cursor:none}
+  body.has-cursor .cursor-dot,body.has-cursor .cursor-ring{display:block}
+}
+body[data-world="hero"]  {--cursor-c:#ff7bb0}
+body[data-world="cinna"] {--cursor-c:#3f92d2}
+body[data-world="gude"]  {--cursor-c:#e8930c}
+body[data-world="kuromi"]{--cursor-c:#ff2d95}
+
+/* ---------- fx canvas / toast ---------- */
+#fx{position:fixed;inset:0;z-index:80;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:85;
+  background:#3a2b4f;color:#fff;font-weight:600;padding:12px 22px;border-radius:999px;
+  box-shadow:0 10px 30px rgba(20,10,40,.35);transition:transform .45s cubic-bezier(.2,1.4,.4,1);
+  max-width:min(92vw,480px);text-align:center;font-size:.95rem;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+
+/* ---------- top nav ---------- */
+.topnav{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;
+  display:flex;align-items:center;gap:2px;padding:6px 8px;border-radius:999px;
+  background:rgba(255,255,255,.66);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 6px 24px rgba(70,40,90,.16);max-width:calc(100vw - 12px);
+  transition:background .5s,box-shadow .5s}
+body[data-world="kuromi"] .topnav{background:rgba(23,11,38,.72);color:#f4ebff;box-shadow:0 6px 24px rgba(255,45,149,.25)}
+.navlink{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-weight:600;
+  font-size:.88rem;text-decoration:none;transition:background .25s,transform .25s;white-space:nowrap}
+.navlink:hover{transform:translateY(-2px)}
+.navlink svg{width:20px;height:20px;flex:none;transition:transform .3s}
+.navlink:hover svg{transform:rotate(-12deg) scale(1.2)}
+.navlink.active{background:rgba(255,123,176,.22)}
+.navlink[data-w="cinna"].active {background:rgba(63,146,210,.2)}
+.navlink[data-w="gude"].active  {background:rgba(240,164,29,.25)}
+.navlink[data-w="kuromi"].active{background:rgba(255,45,149,.3)}
+#soundBtn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-weight:700;
+  font-size:.82rem;background:rgba(58,43,79,.1);transition:background .25s,transform .2s}
+body[data-world="kuromi"] #soundBtn{background:rgba(255,255,255,.12)}
+#soundBtn:active{transform:scale(.92)}
+#soundBtn svg{width:18px;height:18px}
+#soundBtn .sw{display:none}
+#soundBtn.on .sw{display:block}
+#soundBtn.on .sm{display:none}
+#soundBtn.on{background:#ff7bb0;color:#fff}
+@media (max-width:620px){
+  .navlink span{display:none}
+  .navlink{padding:8px 10px}
+  #soundBtn span{display:none}
+}
+
+/* ---------- scroll clock ---------- */
+#clock{position:fixed;left:12px;bottom:12px;z-index:70;width:82px;height:82px;border-radius:50%;
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 8px 24px rgba(70,40,90,.22);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;transition:background .6s;pointer-events:none}
+body[data-world="kuromi"] #clock{background:rgba(36,18,56,.85);color:#f4ebff;box-shadow:0 0 22px rgba(162,93,255,.45)}
+#clock .cicon{width:30px;height:30px;position:relative}
+#clock .cicon svg{position:absolute;inset:0;transition:opacity .6s,transform .6s}
+#clock .moon{opacity:0;transform:scale(.4) rotate(-90deg)}
+body[data-world="kuromi"] #clock .moon{opacity:1;transform:none}
+body[data-world="kuromi"] #clock .sun-ic{opacity:0;transform:scale(.4) rotate(90deg)}
+#clockTime{font-weight:700;font-size:.82rem;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+#clockLabel{font-size:.5rem;text-transform:uppercase;letter-spacing:1.5px;opacity:.6}
+@media (max-width:640px){#clock{width:64px;height:64px}#clock .cicon{width:20px;height:20px}#clockTime{font-size:.7rem}}
+
+/* ---------- shared bits ---------- */
+.world{position:relative;overflow:hidden}
+.world-inner{max-width:1100px;margin:0 auto;position:relative;z-index:3;padding:clamp(64px,9vw,120px) clamp(16px,4vw,32px)}
+.divider{display:block;width:100%;height:clamp(40px,8vw,95px);position:relative;z-index:4;margin-bottom:-1px}
+.rv{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .8s ease var(--d,0s),transform .8s cubic-bezier(.2,1,.3,1) var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{transition:none;opacity:1;transform:none}}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;font-size:clamp(.68rem,1.6vw,.8rem);opacity:.85}
+.kicker::before,.kicker::after{content:"";width:26px;height:2px;background:currentColor;border-radius:2px;opacity:.5}
+.h-cute{font-family:'Cherry Bomb One',system-ui,cursive;font-weight:400;line-height:1.06}
+.big-name{font-size:clamp(2.6rem,9vw,5.2rem)}
+.tagline{font-size:clamp(1rem,2.6vw,1.3rem);font-weight:500;opacity:.85;max-width:34ch}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
+@media (max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}}
+.figure-wrap{position:relative;max-width:480px;margin:0 auto;width:100%}
+.prose{font-size:clamp(.98rem,2.2vw,1.08rem)}
+.prose p+p{margin-top:.8em}
+
+/* hotspots + css tooltips */
+.hotspot{position:absolute;left:var(--hx);top:var(--hy);width:26px;height:26px;transform:translate(-50%,-50%);
+  border-radius:50%;background:var(--hs,#ff7bb0);border:3px solid #fff;box-shadow:0 0 0 0 var(--hs,#ff7bb0);
+  animation:hspulse 2.2s infinite;z-index:5}
+.hotspot::before{content:"";position:absolute;inset:-10px}
+@keyframes hspulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hs,#ff7bb0) 55%,transparent)}70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hotspot::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%) translateY(6px);
+  background:#3a2b4f;color:#fff;font-size:.78rem;font-weight:600;line-height:1.35;padding:8px 12px;border-radius:12px;
+  width:max-content;max-width:min(170px,42vw);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
+.hotspot[data-side="left"]::after{left:auto;right:-10px;transform:translateY(6px)}
+.hotspot[data-side="right"]::after{left:-10px;transform:translateY(6px)}
+.hotspot:hover::after,.hotspot:focus-visible::after,.hotspot.hl::after{opacity:1;transform:translateX(-50%) translateY(0)}
+.hotspot[data-side="left"]:hover::after,.hotspot[data-side="left"]:focus-visible::after,.hotspot[data-side="left"].hl::after{transform:translateY(0)}
+.hotspot[data-side="right"]:hover::after,.hotspot[data-side="right"]:focus-visible::after,.hotspot[data-side="right"].hl::after{transform:translateY(0)}
+.hotspot.hl{animation-duration:.7s}
+
+/* stat card */
+.statcard{border-radius:20px;padding:18px 20px;margin-top:22px;position:relative;overflow:hidden}
+.statcard h4{font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;opacity:.65;margin-bottom:10px}
+.statcard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:.92rem}
+.statcard dt{font-weight:700;opacity:.7}
+.statcard dd{font-weight:500}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.chip{padding:9px 18px;border-radius:999px;font-weight:600;font-size:.92rem;user-select:none;
+  transition:transform .25s cubic-bezier(.3,1.8,.5,1),box-shadow .25s;position:relative}
+
+/* feature list */
+.features{list-style:none;display:grid;gap:12px;margin-top:18px}
+.features li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;transition:transform .3s,box-shadow .3s}
+.features li:hover{transform:translateX(6px)}
+.features .fnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-weight:700;font-size:.85rem;color:#fff}
+.features b{display:block;font-size:.98rem}
+.features p{font-size:.86rem;opacity:.85;line-height:1.45}
+
+/* appearance cards */
+.apps-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-top:22px}
+.app-card{border-radius:18px;padding:18px;min-height:150px;position:relative;transition:transform .35s,box-shadow .35s}
+.app-card .yr{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.6}
+.app-card h4{font-size:1.05rem;line-height:1.25;margin:6px 0 8px}
+.app-card p{font-size:.85rem;opacity:.85;line-height:1.45}
+
+/* toybox */
+.toybox{margin-top:clamp(36px,6vw,64px);border-radius:26px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden}
+.toybox h3{margin-bottom:6px}
+.toybox .hint{font-size:.85rem;opacity:.7;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border-radius:999px;font-weight:700;
+  font-size:.98rem;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s;user-select:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+
+.sec-block{margin-top:clamp(40px,7vw,72px)}
+.sec-block>h3{font-size:clamp(1.3rem,3.4vw,1.8rem);display:flex;align-items:center;gap:12px}
+.sec-block>h3 .dot{width:14px;height:14px;border-radius:50%;flex:none}
+</style>
+<style>
+/* ================= HERO — dawn over Sanrio Town ================= */
+#hero{background:linear-gradient(180deg,var(--dawn3) 0%,var(--dawn2) 55%,var(--dawn1) 100%);
+  min-height:100svh;display:flex;flex-direction:column}
+#hero .world-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding-top:110px;gap:clamp(18px,3vh,30px)}
+.sun{position:absolute;left:50%;top:clamp(90px,16vh,160px);transform:translateX(-50%);
+  width:clamp(150px,26vw,300px);height:clamp(150px,26vw,300px);border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#fff6d8,#ffd88a 58%,#ffbe6b);
+  box-shadow:0 0 90px 32px rgba(255,214,140,.65);z-index:1;animation:sunrise 2.2s cubic-bezier(.2,1,.3,1) both}
+.sun::before{content:"";position:absolute;inset:-34%;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 14deg,rgba(255,232,170,.35) 14deg 18deg,transparent 18deg 32deg,
+   rgba(255,232,170,.35) 32deg 36deg,transparent 36deg 50deg,rgba(255,232,170,.35) 50deg 54deg,transparent 54deg 68deg,
+   rgba(255,232,170,.35) 68deg 72deg,transparent 72deg 86deg,rgba(255,232,170,.35) 86deg 90deg,transparent 90deg 104deg,
+   rgba(255,232,170,.35) 104deg 108deg,transparent 108deg 122deg,rgba(255,232,170,.35) 122deg 126deg,transparent 126deg 140deg,
+   rgba(255,232,170,.35) 140deg 144deg,transparent 144deg 158deg,rgba(255,232,170,.35) 158deg 162deg,transparent 162deg 176deg,
+   rgba(255,232,170,.35) 176deg 180deg,transparent 180deg 194deg,rgba(255,232,170,.35) 194deg 198deg,transparent 198deg 212deg,
+   rgba(255,232,170,.35) 212deg 216deg,transparent 216deg 230deg,rgba(255,232,170,.35) 230deg 234deg,transparent 234deg 248deg,
+   rgba(255,232,170,.35) 248deg 252deg,transparent 252deg 266deg,rgba(255,232,170,.35) 266deg 270deg,transparent 270deg 284deg,
+   rgba(255,232,170,.35) 284deg 288deg,transparent 288deg 302deg,rgba(255,232,170,.35) 302deg 306deg,transparent 306deg 320deg,
+   rgba(255,232,170,.35) 320deg 324deg,transparent 324deg 338deg,rgba(255,232,170,.35) 338deg 342deg,transparent 342deg 360deg);
+  animation:sunspin 40s linear infinite}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+@keyframes sunrise{from{transform:translateX(-50%) translateY(45vh) scale(.6);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.hero-cloud{position:absolute;background:rgba(255,255,255,.85);border-radius:999px;z-index:2;
+  filter:drop-shadow(0 8px 14px rgba(120,150,200,.18));animation:drift linear infinite}
+.hero-cloud::before,.hero-cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.hero-cloud::before{width:55%;height:170%;left:14%;bottom:18%}
+.hero-cloud::after{width:42%;height:130%;right:14%;bottom:24%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+.hero-title{position:relative;z-index:3;font-family:'Cherry Bomb One',cursive;font-weight:400;
+  font-size:clamp(2.35rem,9.2vw,6rem);line-height:1;color:#fff;
+  text-shadow:0 4px 0 rgba(214,120,160,.55),0 10px 26px rgba(190,90,140,.3)}
+.hero-title .ht{display:inline-block;animation:popin .7s cubic-bezier(.3,1.9,.5,1) both;animation-delay:calc(var(--i)*.05s);
+  transition:transform .25s}
+.hero-title .ht:hover{transform:translateY(-10px) rotate(-8deg) scale(1.15)}
+.hero-title .ht:nth-child(4n+1){color:#ffd1e4}.hero-title .ht:nth-child(4n+2){color:#fff}
+.hero-title .ht:nth-child(4n+3){color:#c9e8ff}.hero-title .ht:nth-child(4n){color:#fff0c9}
+@keyframes popin{from{transform:translateY(50px) scale(0) rotate(20deg);opacity:0}to{transform:none;opacity:1}}
+.hero-sub{position:relative;z-index:3;font-weight:600;font-size:clamp(.95rem,2.6vw,1.25rem);color:#8c5b7c;max-width:52ch}
+.hero-sub b{color:#d6588f}
+.tickets{position:relative;z-index:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(226px,1fr));
+  gap:14px;width:min(920px,100%);margin-top:8px}
+.ticket{display:block;text-align:left;text-decoration:none;border-radius:18px;padding:15px 17px 15px 21px;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(6px);position:relative;overflow:hidden;
+  box-shadow:0 10px 26px rgba(160,90,130,.16);transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+.ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--tc)}
+.ticket{padding-right:72px}
+.ticket .t-when,.ticket .t-who,.ticket .t-where{display:block}
+.hero-title .htw{display:inline-block;white-space:nowrap}
+.ticket::after{content:"";position:absolute;right:56px;top:-6px;bottom:-6px;border-left:2px dashed rgba(58,43,79,.2)}
+.ticket:hover{transform:translateY(-7px) rotate(-1.2deg);box-shadow:0 18px 38px rgba(160,90,130,.28)}
+.ticket .t-when{font-size:.66rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--tc)}
+.ticket .t-who{font-family:'Cherry Bomb One',cursive;font-size:1.45rem;line-height:1.15;margin:2px 0}
+.ticket .t-where{font-size:.8rem;opacity:.7;font-weight:500}
+.ticket .t-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.3rem;
+  color:var(--tc);transition:transform .3s}
+.ticket:hover .t-arrow{transform:translateY(-50%) translateX(5px) rotate(90deg)}
+.scroll-cue{position:relative;z-index:3;margin-top:6px;font-size:.78rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:#b0729a;animation:cuebob 1.8s ease-in-out infinite}
+@keyframes cuebob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.hills{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none}
+
+/* ticker */
+.ticker{background:#3a2b4f;color:#ffd1e4;overflow:hidden;padding:11px 0;position:relative;z-index:5}
+.ticker-track{display:flex;width:max-content;animation:tick 26s linear infinite;gap:0}
+.ticker-track span{white-space:nowrap;font-weight:700;letter-spacing:2.5px;font-size:.8rem;text-transform:uppercase;padding:0 1.4em}
+@keyframes tick{to{transform:translateX(-50%)}}
+body.chaos .ticker-track{animation-duration:6s}
+
+/* ================= CINNAMOROLL — morning sky ================= */
+#cinna{background:linear-gradient(180deg,var(--c-bg) 0%,var(--c-bg2) 70%,#fff 100%);color:var(--c-ink)}
+#cinna .h-cute{color:#fff;text-shadow:0 3px 0 rgba(63,146,210,.7),0 10px 22px rgba(63,146,210,.35)}
+#cinna .kicker{color:var(--c-accent)}
+.cloud-layer{position:absolute;border-radius:999px;background:rgba(255,255,255,var(--o,.8));z-index:1;
+  will-change:transform;pointer-events:none}
+.cloud-layer::before,.cloud-layer::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud-layer::before{width:52%;height:160%;left:15%;bottom:20%}
+.cloud-layer::after{width:40%;height:120%;right:15%;bottom:26%}
+#cinna .statcard{background:rgba(255,255,255,.82);box-shadow:0 12px 30px rgba(90,140,190,.18);border:2px solid #d9edff}
+#cinna .statcard::after{content:"";position:absolute;right:-22px;top:-22px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,#dff0ff,transparent 70%)}
+#cinna .chip{background:#fff;color:var(--c-ink);box-shadow:0 5px 14px rgba(90,140,190,.2);border:2px solid #cfe8ff}
+#cinna .chip:hover{transform:translateY(-8px) rotate(-4deg) scale(1.08);box-shadow:0 14px 24px rgba(90,140,190,.3)}
+#cinna .features li{background:rgba(255,255,255,.8);box-shadow:0 6px 18px rgba(90,140,190,.14)}
+#cinna .features .fnum{background:var(--c-accent)}
+#cinna .app-card{background:#fff;box-shadow:0 8px 22px rgba(90,140,190,.16);perspective:800px;transform-style:preserve-3d}
+#cinna .app-card:hover{transform:translateY(-8px) rotateX(7deg) rotateY(-5deg);box-shadow:0 20px 40px rgba(90,140,190,.28)}
+#cinna .app-card .yr{color:var(--c-accent);opacity:1}
+#cinna .toybox{background:linear-gradient(160deg,#dcefff,#f4faff);border:3px dashed #a8d4f5}
+#cinna .btn{background:linear-gradient(180deg,#5aa9e6,#3f92d2)}
+#cinna .hotspot{--hs:#3f92d2}
+#cinna .sec-block>h3 .dot{background:var(--c-accent)}
+#cinna .lore-panel{background:rgba(255,255,255,.85);border-radius:26px;padding:clamp(20px,4vw,36px);
+  box-shadow:0 14px 34px rgba(90,140,190,.16);position:relative;margin-top:20px}
+#cinna .lore-panel::before{content:"☁";position:absolute;top:-24px;left:28px;font-size:2.4rem;
+  filter:grayscale(1) brightness(3);text-shadow:0 4px 8px rgba(90,140,190,.3)}
+.lore-panel p+p{margin-top:.75em}
+.lore-panel .lp-first::first-letter{font-family:'Cherry Bomb One',cursive;font-size:2.6em;float:left;
+  line-height:.85;padding-right:10px;color:var(--c-accent)}
+
+/* cinnamoroll svg animations */
+#cinnaFig{filter:drop-shadow(0 18px 24px rgba(80,130,180,.3));animation:floaty 4.5s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-16px) rotate(1.5deg)}}
+.earL,.earR{transform-origin:var(--ox) var(--oy);animation:earbob 4.5s ease-in-out infinite}
+.earR{animation-delay:.25s}
+@keyframes earbob{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r,6deg))}}
+#cinnaFig.flap .earL{animation:flapL .32s ease-in-out 6}
+#cinnaFig.flap .earR{animation:flapR .32s ease-in-out 6}
+@keyframes flapL{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+@keyframes flapR{0%,100%{transform:rotate(0)}50%{transform:rotate(26deg)}}
+#cinnaTail{transform-origin:84% 74%;transition:transform .4s;cursor:pointer}
+#cinnaTail:hover{transform:rotate(24deg) scale(1.12)}
+.figure-wrap.flying #cinnaFig{animation:flyaway 3.2s cubic-bezier(.45,.05,.4,1) 1}
+@keyframes flyaway{
+  0%{transform:translate(0,0) rotate(0)}
+  22%{transform:translate(-14vw,-90px) rotate(-14deg) scale(.92)}
+  50%{transform:translate(11vw,-160px) rotate(10deg) scale(.82)}
+  76%{transform:translate(-7vw,-70px) rotate(-8deg) scale(.94)}
+  100%{transform:translate(0,0) rotate(0)}
+}
+.figure-wrap.backflip #cinnaFig{animation:bflip 1s cubic-bezier(.4,1.4,.6,1) 1}
+@keyframes bflip{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-110px) rotate(-200deg)}100%{transform:translateY(0) rotate(-360deg)}}
+#cinna .divider{margin-top:clamp(20px,4vw,40px)}
+</style>
+<style>
+/* ================= GUDETAMA — lazy afternoon kitchen ================= */
+#gude{background:linear-gradient(180deg,var(--g-bg) 0%,var(--g-bg2) 60%,#fffbef 100%);color:var(--g-ink);
+  font-family:'Fredoka',system-ui,sans-serif}
+#gude .h-cute{font-family:'Gochi Hand',cursive;color:var(--g-deep);
+  text-shadow:0 3px 0 rgba(255,255,255,.8);transform:rotate(-2deg);display:inline-block}
+#gude .kicker{color:var(--g-deep)}
+#gude .tagline{font-family:'Gochi Hand',cursive;font-size:clamp(1.15rem,3vw,1.5rem)}
+.egg-dots{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(217,131,36,.14) 3px,transparent 3.5px);background-size:46px 46px}
+#gude .statcard{background:#fffdf4;border:3px solid #f3d27c;box-shadow:8px 8px 0 #f3d27c;transform:rotate(.6deg)}
+#gude .chip{background:#fffdf4;border:2.5px solid #ecc25f;color:var(--g-ink);transform:rotate(var(--rot,0deg));transition:transform .5s ease .05s}
+#gude .chip:hover{transform:rotate(var(--rot,0deg)) translateY(9px) scale(.97)}
+#gude .features li{background:#fffdf4;border:2px solid #f0d693;box-shadow:5px 5px 0 rgba(240,164,29,.25)}
+#gude .features .fnum{background:var(--g-deep)}
+#gude .app-card{background:#fffdf4;border:2.5px solid #ecc25f;box-shadow:6px 6px 0 rgba(240,164,29,.3);transition:transform .9s ease,box-shadow .9s ease}
+#gude .app-card:hover{transform:rotate(2.5deg) translateY(7px);box-shadow:2px 3px 0 rgba(240,164,29,.3)}
+#gude .app-card .yr{color:var(--g-deep);opacity:1}
+#gude .toybox{background:#fff8e3;border:3px solid #ecc25f;box-shadow:10px 10px 0 rgba(240,164,29,.28)}
+#gude .btn{background:linear-gradient(180deg,#f7b733,#ee9312);color:#5c3d05;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#gude .hotspot{--hs:#e8930c}
+#gude .sec-block>h3 .dot{background:var(--g-deep)}
+#gude .sec-block>h3{font-family:'Gochi Hand',cursive;transform:rotate(-1deg)}
+#gude .lore-panel{background:#fffdf4;border:3px solid #ecc25f;border-radius:6px 26px 6px 26px;
+  box-shadow:9px 9px 0 rgba(240,164,29,.25);padding:clamp(20px,4vw,36px);margin-top:20px;transform:rotate(-.4deg)}
+#gude .lore-panel .lp-first::first-letter{font-family:'Gochi Hand',cursive;font-size:2.7em;float:left;
+  line-height:.8;padding-right:10px;color:var(--g-deep)}
+#gudeWrap{touch-action:manipulation}
+#gudeFig{filter:drop-shadow(0 14px 16px rgba(180,120,20,.25))}
+#gudeBodyG{transform-origin:50% 78%;will-change:transform;cursor:pointer}
+.gude-bubble{position:absolute;left:50%;top:-6%;transform:translateX(-50%) scale(0);transform-origin:bottom center;
+  background:#fff;border:3px solid var(--g-ink);border-radius:18px;padding:10px 16px;
+  font-family:'Gochi Hand',cursive;font-size:clamp(1rem,2.6vw,1.3rem);white-space:nowrap;max-width:90vw;
+  transition:transform .3s cubic-bezier(.3,1.6,.5,1);z-index:6;pointer-events:none}
+.gude-bubble::after{content:"";position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);
+  border:10px solid transparent;border-top-color:var(--g-ink);border-bottom:none}
+.gude-bubble.show{transform:translateX(-50%) scale(1)}
+#baconG{transition:transform .8s cubic-bezier(.3,1.3,.5,1),opacity .5s;transform:translateY(-140px);opacity:0;pointer-events:none}
+#gudeWrap.tucked #baconG{transform:translateY(0);opacity:1}
+.meter{height:26px;border-radius:999px;background:#f3e3b3;border:3px solid #d9a94b;overflow:hidden;max-width:340px;position:relative}
+.meter .fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#9ad04f,#5cb244);transition:width .2s}
+.meter .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:.78rem;color:#5c3d05}
+#gude.snooze::after{content:"";position:absolute;inset:0;background:rgba(60,40,5,.36);z-index:6;pointer-events:none;
+  animation:snoozefade .8s both}
+@keyframes snoozefade{from{opacity:0}to{opacity:1}}
+.steam{position:absolute;width:10px;height:34px;border-radius:999px;background:rgba(255,255,255,.65);
+  filter:blur(3px);animation:steam 3.4s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes steam{0%{transform:translateY(14px) scaleY(.6);opacity:0}40%{opacity:.9}100%{transform:translateY(-40px) scaleY(1.25);opacity:0}}
+#gude .divider{margin-top:clamp(20px,4vw,40px)}
+
+/* ================= KUROMI — midnight punk alley ================= */
+#kuromi{background:radial-gradient(1100px 500px at 78% 4%,#33194f 0%,transparent 55%),
+  radial-gradient(800px 420px at 12% 30%,#2b1145 0%,transparent 60%),
+  linear-gradient(180deg,var(--k-bg2) 0%,var(--k-bg) 62%,var(--night) 100%);
+  color:var(--k-ink)}
+#kuromi .kicker{color:var(--k-pink)}
+.k-head{font-family:'Bungee',cursive;font-weight:400;line-height:1.05;color:#fff;
+  text-shadow:0 0 14px rgba(255,45,149,.85),0 0 42px rgba(162,93,255,.6)}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-txt);position:absolute;inset:0;overflow:hidden}
+.glitch::before{color:var(--k-pink);text-shadow:none;animation:gl1 2.6s infinite steps(2,jump-none)}
+.glitch::after{color:#41e8ff;text-shadow:none;animation:gl2 3.1s infinite steps(2,jump-none)}
+@keyframes gl1{0%,92%,100%{transform:none;clip-path:inset(0 0 100% 0)}93%{transform:translate(-5px,3px);clip-path:inset(12% 0 55% 0)}96%{transform:translate(4px,-2px);clip-path:inset(60% 0 8% 0)}}
+@keyframes gl2{0%,89%,100%{transform:none;clip-path:inset(0 0 100% 0)}90%{transform:translate(5px,-3px);clip-path:inset(40% 0 30% 0)}95%{transform:translate(-4px,2px);clip-path:inset(5% 0 72% 0)}}
+body.chaos .glitch::before{animation-duration:.5s}
+body.chaos .glitch::after{animation-duration:.65s}
+.kstars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.kstar{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;animation:twinkle var(--tw,3s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+.neon-grid{position:absolute;left:-10%;right:-10%;bottom:-2px;height:34%;z-index:1;pointer-events:none;
+  background:linear-gradient(transparent 0%,rgba(255,45,149,.14) 100%),
+   repeating-linear-gradient(90deg,rgba(255,45,149,.35) 0 2px,transparent 2px 90px),
+   repeating-linear-gradient(0deg,rgba(162,93,255,.3) 0 2px,transparent 2px 46px);
+  transform:perspective(320px) rotateX(58deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(transparent,black 40%);mask-image:linear-gradient(transparent,black 40%)}
+#kuromi .statcard{background:rgba(255,255,255,.05);border:2px solid rgba(255,45,149,.5);
+  box-shadow:0 0 22px rgba(255,45,149,.25),inset 0 0 26px rgba(162,93,255,.12)}
+#kuromi .chip{background:rgba(255,45,149,.12);border:2px solid var(--k-pink);color:#ffd3e9;
+  clip-path:polygon(8% 0,92% 0,100% 30%,96% 100%,6% 100%,0 65%);border-radius:0;
+  box-shadow:0 0 12px rgba(255,45,149,.35)}
+#kuromi .chip:hover{transform:skewX(-8deg) scale(1.1);background:var(--k-pink);color:#fff;
+  box-shadow:0 0 26px rgba(255,45,149,.9)}
+#kuromi .features li{background:rgba(255,255,255,.05);border:1px solid rgba(162,93,255,.45)}
+#kuromi .features li:hover{box-shadow:0 0 18px rgba(162,93,255,.4)}
+#kuromi .features .fnum{background:var(--k-purple)}
+#kuromi .app-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,45,149,.4);border-radius:4px}
+#kuromi .app-card:hover{animation:cardjolt .3s steps(2,jump-none) 2;border-color:var(--k-pink);
+  box-shadow:0 0 24px rgba(255,45,149,.5)}
+@keyframes cardjolt{0%{transform:translate(0)}25%{transform:translate(-4px,2px) skewX(-3deg)}75%{transform:translate(4px,-2px) skewX(3deg)}100%{transform:translate(0)}}
+#kuromi .app-card .yr{color:#41e8ff;opacity:1}
+#kuromi .toybox{background:rgba(255,255,255,.045);border:2px solid rgba(255,45,149,.55);border-radius:8px;
+  box-shadow:0 0 34px rgba(255,45,149,.22)}
+#kuromi .hotspot{--hs:#ff2d95;border-color:#170b26}
+#kuromi .hotspot::after{background:#ff2d95;color:#fff}
+#kuromi .sec-block>h3{font-family:'Bungee',cursive;font-size:clamp(1.1rem,3vw,1.5rem);color:#ffd3e9}
+#kuromi .sec-block>h3 .dot{background:var(--k-pink);box-shadow:0 0 12px var(--k-pink)}
+#kuromi .lore-panel{background:rgba(255,255,255,.05);border:1.5px solid rgba(162,93,255,.5);border-radius:8px;
+  padding:clamp(20px,4vw,36px);margin-top:20px;box-shadow:inset 0 0 40px rgba(162,93,255,.1)}
+#kuromi .lore-panel .lp-first::first-letter{font-family:'Bungee',cursive;font-size:2.4em;float:left;
+  line-height:.9;padding-right:10px;color:var(--k-pink)}
+.diary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:22px}
+.diary-card{background:#fdf6ff;color:#3a2b4f;padding:18px 18px 26px;transform:rotate(var(--rot,0deg));
+  clip-path:polygon(0 0,100% 0,100% 92%,92% 96%,84% 91%,72% 97%,60% 92%,47% 97%,34% 91%,22% 96%,10% 92%,0 97%);
+  box-shadow:0 12px 26px rgba(0,0,0,.45);transition:transform .3s;font-family:'Gochi Hand',cursive}
+.diary-card:hover{transform:rotate(0deg) translateY(-8px) scale(1.03);z-index:4}
+.diary-card .d-date{font-family:'Fredoka',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:#c04a8b;margin-bottom:6px}
+.diary-card p{font-size:1.12rem;line-height:1.4}
+.amp-pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;max-width:560px}
+.pad{border:2px solid var(--k-purple);border-radius:10px;padding:18px 8px;text-align:center;
+  font-family:'Bungee',cursive;font-size:1.05rem;color:#e7d4ff;background:rgba(162,93,255,.1);
+  transition:transform .1s,box-shadow .1s,background .1s;user-select:none;touch-action:manipulation}
+.pad small{display:block;font-family:'Fredoka',sans-serif;font-size:.62rem;letter-spacing:1.5px;opacity:.6;margin-top:4px}
+.pad:hover{background:rgba(162,93,255,.25)}
+.pad.hit{transform:scale(.93);background:var(--k-pink);border-color:#fff;box-shadow:0 0 34px var(--k-pink);color:#fff}
+#skullBtn{cursor:pointer}
+#skullBtn:hover .skull-glow{opacity:1}
+body.chaos #kuromi .app-card{animation:cardjolt .4s steps(2,jump-none) infinite}
+body.chaos #kuromi .diary-card{transform:rotate(calc(var(--rot) * 3))}
+body.chaos .k-head{animation:neonflicker 1.1s steps(2,jump-none) infinite}
+@keyframes neonflicker{0%,100%{opacity:1}45%{opacity:1}47%{opacity:.35}49%{opacity:1}78%{opacity:1}80%{opacity:.5}82%{opacity:1}}
+#kuromiFig{filter:drop-shadow(0 0 26px rgba(255,45,149,.45))}
+#kuromiTail{transform-origin:22% 20%;animation:tailwag 2.4s ease-in-out infinite}
+@keyframes tailwag{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}
+#kuromi .divider{margin-top:clamp(20px,4vw,40px)}
+
+/* ================= footer ================= */
+footer{background:var(--night);color:#cbb8e8;text-align:center;padding:56px 18px 90px;position:relative;overflow:hidden}
+footer .trio{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+footer p{font-size:.88rem;max-width:60ch;margin:0 auto .5em}
+footer .legal{font-size:.74rem;opacity:.6}
+footer .konami-hint{font-size:.7rem;opacity:.35;letter-spacing:2px;margin-top:20px;font-variant-numeric:tabular-nums}
+
+/* ================= party mode / misc ================= */
+body.party #hero,body.party #cinna,body.party #gude{animation:hueparty 1.4s linear infinite}
+body.party .hero-title{animation:partybounce .5s ease-in-out infinite}
+@keyframes hueparty{to{filter:hue-rotate(360deg)}}
+@keyframes partybounce{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.05) rotate(1.5deg)}}
+.zfloat{position:absolute;font-family:'Gochi Hand',cursive;font-weight:700;color:var(--g-deep);
+  animation:zrise 3.2s ease-out both;pointer-events:none;z-index:7}
+@keyframes zrise{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(-130px) rotate(24deg);opacity:0}}
+
+@media (max-width:480px){
+  .apps-row{grid-template-columns:1fr 1fr}
+  .app-card{min-height:0}
+}
+@media (max-width:360px){.apps-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body data-world="hero">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav class="topnav" aria-label="Character sections">
+  <a class="navlink active" href="#hero" data-w="hero" aria-label="Top of page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.9L22 9.2l-5.6 4.6 1.9 7.2L12 17l-6.3 4 1.9-7.2L2 9.2l7.4-.3z" fill="#ff7bb0"/></svg>
+    <span>Dawn</span></a>
+  <a class="navlink" href="#cinna" data-w="cinna" aria-label="Cinnamoroll section">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="9" ry="6" fill="#fff" stroke="#3f92d2" stroke-width="1.6"/><ellipse cx="5" cy="12" rx="3.4" ry="4.8" fill="#fff" stroke="#3f92d2" stroke-width="1.6"/><ellipse cx="19" cy="12" rx="3.4" ry="4.8" fill="#fff" stroke="#3f92d2" stroke-width="1.6"/><circle cx="9.5" cy="13.5" r="1.1" fill="#28517c"/><circle cx="14.5" cy="13.5" r="1.1" fill="#28517c"/></svg>
+    <span>Cinnamoroll</span></a>
+  <a class="navlink" href="#gude" data-w="gude" aria-label="Gudetama section">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="10" ry="4.6" fill="#fff" stroke="#e0c060" stroke-width="1.4"/><ellipse cx="12" cy="13.4" rx="6" ry="4.9" fill="#ffc93c" stroke="#e8930c" stroke-width="1.4"/><path d="M9.6 13.2h1.7M12.9 13.2h1.7" stroke="#7a5510" stroke-width="1.3" stroke-linecap="round"/><path d="M11.4 15.3h1.4" stroke="#7a5510" stroke-width="1.3" stroke-linecap="round"/></svg>
+    <span>Gudetama</span></a>
+  <a class="navlink" href="#kuromi" data-w="kuromi" aria-label="Kuromi section">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 9C5 4 3 3 3.5 2.5 4.5 2 7 3.5 9 6.5zM16.5 9c2.5-5 4.5-6 4-6.5C19.5 2 17 3.5 15 6.5z" fill="#1d1130" stroke="#a25dff" stroke-width="1"/><circle cx="12" cy="13" r="8" fill="#1d1130" stroke="#a25dff" stroke-width="1"/><ellipse cx="12" cy="14.6" rx="5.4" ry="4.4" fill="#fff"/><circle cx="12" cy="8.6" r="2.5" fill="#ff2d95"/><circle cx="11.1" cy="8.4" r=".6" fill="#1d1130"/><circle cx="12.9" cy="8.4" r=".6" fill="#1d1130"/><circle cx="9.8" cy="14.4" r="1" fill="#1d1130"/><circle cx="14.2" cy="14.4" r="1" fill="#1d1130"/></svg>
+    <span>Kuromi</span></a>
+  <button id="soundBtn" type="button" aria-pressed="false" aria-label="Toggle sound">
+    <svg class="sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19zM22 9l-6 6M16 9l6 6"/></svg>
+    <svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/></svg>
+    <span>sound</span>
+  </button>
+</nav>
+
+<div id="clock" aria-hidden="true">
+  <div class="cicon">
+    <svg class="sun-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2" fill="#ffb830"/><g stroke="#ffb830" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg>
+    <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="#e8d7ff"/><circle cx="17" cy="6" r="1" fill="#e8d7ff"/><circle cx="20.5" cy="9.5" r=".7" fill="#e8d7ff"/></svg>
+  </div>
+  <div id="clockTime">06:00</div>
+  <div id="clockLabel">town time</div>
+</div>
+
+<!-- ============ HERO ============ -->
+<header class="world" id="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="hero-cloud" style="width:130px;height:38px;top:16%;animation-duration:52s" aria-hidden="true"></div>
+  <div class="hero-cloud" style="width:90px;height:28px;top:32%;animation-duration:70s;animation-delay:-28s;opacity:.75" aria-hidden="true"></div>
+  <div class="hero-cloud" style="width:180px;height:48px;top:56%;animation-duration:44s;animation-delay:-12s;opacity:.9" aria-hidden="true"></div>
+  <div class="hero-cloud" style="width:70px;height:22px;top:70%;animation-duration:62s;animation-delay:-45s;opacity:.6" aria-hidden="true"></div>
+  <svg class="hills" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 190V120C120 70 260 60 400 96c90 24 180 26 290-6 140-40 260-30 370 10 120 44 260 40 380-14v104z" fill="#ffc9de" opacity=".55"/>
+    <path d="M0 190v-64c150-52 300-40 430 0 110 34 230 30 340-8 150-50 300-36 430 6 90 30 170 30 240 8v58z" fill="#ffb7d5" opacity=".8"/>
+  </svg>
+  <div class="world-inner">
+    <h1 class="hero-title" id="heroTitle" aria-label="One day in Sanrio Town"></h1>
+    <p class="hero-sub rv">Three characters. Three worlds. One scroll from <b>sunrise</b> to <b>midnight</b> —
+      every pixel hand-drawn with CSS &amp; SVG, and full of things to poke. 100% unofficial, 200% affectionate.</p>
+    <div class="tickets rv" style="--d:.15s">
+      <a class="ticket" href="#cinna" style="--tc:#3f92d2">
+        <span class="t-when">07:00 · Morning</span>
+        <span class="t-who" style="color:#3f92d2">Cinnamoroll</span>
+        <span class="t-where">Café Cinnamon, Cloud District</span>
+        <span class="t-arrow" aria-hidden="true">✿</span>
+      </a>
+      <a class="ticket" href="#gude" style="--tc:#e8930c">
+        <span class="t-when">13:00 · Afternoon</span>
+        <span class="t-who" style="color:#e8930c">Gudetama</span>
+        <span class="t-where">Shelf 2 of the fridge (do not disturb)</span>
+        <span class="t-arrow" aria-hidden="true">✿</span>
+      </a>
+      <a class="ticket" href="#kuromi" style="--tc:#ff2d95">
+        <span class="t-when">23:00 · Midnight</span>
+        <span class="t-who" style="color:#ff2d95">Kuromi</span>
+        <span class="t-where">Back-alley stage, west of Mariland</span>
+        <span class="t-arrow" aria-hidden="true">✿</span>
+      </a>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">▼ scroll to pass time ▼</div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>★ welcome to sanrio town</span><span>★ population: 3 icons &amp; one very tired egg</span>
+    <span>★ zero images were used</span><span>★ everything below is hand-drawn code</span>
+    <span>★ click things — most of them react</span><span>★ the clock runs on scroll</span>
+    <span>★ ↑↑↓↓←→←→BA does something</span>
+  </div>
+</div>
+<!-- ============ CINNAMOROLL ============ -->
+<section class="world" id="cinna" aria-label="Cinnamoroll">
+  <div class="cloud-layer" data-speed="0.05" style="width:220px;height:60px;top:6%;left:4%;--o:.9" aria-hidden="true"></div>
+  <div class="cloud-layer" data-speed="0.12" style="width:150px;height:44px;top:12%;right:8%;--o:.75" aria-hidden="true"></div>
+  <div class="cloud-layer" data-speed="0.08" style="width:280px;height:70px;top:38%;left:-60px;--o:.55" aria-hidden="true"></div>
+  <div class="cloud-layer" data-speed="0.15" style="width:180px;height:50px;top:60%;right:-40px;--o:.6" aria-hidden="true"></div>
+  <div class="cloud-layer" data-speed="0.06" style="width:130px;height:38px;top:82%;left:12%;--o:.5" aria-hidden="true"></div>
+  <div class="world-inner">
+    <div class="intro">
+      <div class="figure-wrap rv" id="cinnaWrap">
+        <svg id="cinnaFig" viewBox="0 0 340 310" role="img" aria-label="Hand-drawn Cinnamoroll sitting on a cloud">
+          <ellipse cx="170" cy="284" rx="118" ry="22" fill="#dff0fe"/>
+          <ellipse cx="110" cy="278" rx="46" ry="18" fill="#fff"/>
+          <ellipse cx="182" cy="284" rx="58" ry="20" fill="#fff"/>
+          <ellipse cx="246" cy="278" rx="40" ry="16" fill="#fff"/>
+          <g class="earL" style="transform-box:fill-box;transform-origin:85% 12%;--r:7deg">
+            <path d="M116 74 C62 56 20 96 28 152 C34 194 76 202 96 170 C110 148 110 108 116 74 Z" fill="#fff" stroke="#cfe3f5" stroke-width="3.5"/>
+            <path d="M96 100 C76 104 62 122 62 146" fill="none" stroke="#e8f3fc" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <g class="earR" style="transform-box:fill-box;transform-origin:15% 12%;--r:-7deg">
+            <path d="M224 74 C278 56 320 96 312 152 C306 194 264 202 244 170 C230 148 230 108 224 74 Z" fill="#fff" stroke="#cfe3f5" stroke-width="3.5"/>
+            <path d="M244 100 C264 104 278 122 278 146" fill="none" stroke="#e8f3fc" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="170" cy="228" rx="60" ry="44" fill="#fff" stroke="#cfe3f5" stroke-width="3.5"/>
+          <g id="cinnaTail" role="button" tabindex="0" aria-label="Cinnamoroll's swirly tail (try clicking it a few times)">
+            <circle cx="252" cy="212" r="20" fill="#fdf1e2" stroke="#eccfa8" stroke-width="3"/>
+            <path d="M252 212 a4 4 0 0 1 4 4 a7.5 7.5 0 0 1 -7.5 7.5 a11 11 0 0 1 -11 -11 a14.5 14.5 0 0 1 14.5 -14.5" fill="none" stroke="#eccfa8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <ellipse cx="128" cy="242" rx="15" ry="11" fill="#fff" stroke="#cfe3f5" stroke-width="3"/>
+          <ellipse cx="150" cy="266" rx="16" ry="10" fill="#fff" stroke="#cfe3f5" stroke-width="3"/>
+          <ellipse cx="196" cy="266" rx="16" ry="10" fill="#fff" stroke="#cfe3f5" stroke-width="3"/>
+          <ellipse cx="170" cy="128" rx="90" ry="80" fill="#fff" stroke="#cfe3f5" stroke-width="3.5"/>
+          <g class="eye" data-eye>
+            <ellipse cx="142" cy="132" rx="7" ry="10.5" fill="#1b3550"/>
+            <circle cx="139.6" cy="127.5" r="2.4" fill="#fff"/>
+          </g>
+          <g class="eye" data-eye>
+            <ellipse cx="198" cy="132" rx="7" ry="10.5" fill="#1b3550"/>
+            <circle cx="195.6" cy="127.5" r="2.4" fill="#fff"/>
+          </g>
+          <ellipse cx="115" cy="156" rx="11" ry="6.5" fill="#ffc9d8"/>
+          <ellipse cx="225" cy="156" rx="11" ry="6.5" fill="#ffc9d8"/>
+          <path id="cinnaMouth" d="M162 154 q8 9 16 0" fill="none" stroke="#1b3550" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+        <button class="hotspot" style="--hx:11%;--hy:32%" data-side="right" data-spot="c1" data-tip="Sky-glider ears — his wings, basically" aria-label="Feature: ears"></button>
+        <button class="hotspot" style="--hx:82%;--hy:66%" data-side="left" data-spot="c2" data-tip="The cinnamon-roll tail that named him" aria-label="Feature: tail"></button>
+        <button class="hotspot" style="--hx:40%;--hy:39%" data-spot="c3" data-tip="Sky-blue eyes (they follow you!)" aria-label="Feature: eyes"></button>
+        <button class="hotspot" style="--hx:64%;--hy:50%" data-spot="c4" data-tip="Chubby cheeks, permanently rosy" aria-label="Feature: cheeks"></button>
+      </div>
+      <div>
+        <p class="kicker rv">07:00 — Cloud District</p>
+        <h2 class="h-cute big-name rv" style="--d:.05s">Cinnamoroll</h2>
+        <p class="tagline rv" style="--d:.1s">The puppy who fell out of the sky and decided breakfast was worth staying for.</p>
+        <div class="prose rv" style="--d:.15s">
+          <p>Cinnamoroll is a small white puppy with impossibly long ears, a tail curled like a fresh
+          cinnamon roll, and a talent for napping on any customer's lap at <b>Café Cinnamon</b>. He can
+          fly — really fly — by flapping those ears, which is exactly how he arrived in town.</p>
+        </div>
+        <div class="statcard rv" style="--d:.2s">
+          <h4>Character file · No. 01</h4>
+          <dl>
+            <dt>Species</dt><dd>Cloud-born puppy (male)</dd>
+            <dt>Birthday</dt><dd>March 6</dd>
+            <dt>Debut</dt><dd>2001, Sanrio</dd>
+            <dt>Home</dt><dd>Café Cinnamon</dd>
+            <dt>Skill</dt><dd>Flight via ear-flapping</dd>
+            <dt>Weakness</dt><dd>Too shy to say hi first</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3 class="h-cute" style="color:var(--c-accent)"><span class="dot"></span>The story so far</h3>
+      <div class="lore-panel prose">
+        <p class="lp-first">One morning, the young owner of Café Cinnamon looked up and saw something
+        drifting down from a faraway cloud — a fluffy white puppy, floating gently on two enormous ears.
+        She named him Cinnamon, after the swirl of his tail, and offered him a seat. He never left.</p>
+        <p>These days he's the café's unofficial mascot: greeting regulars, sampling pastries, and
+        snoozing in sunbeams. His cloud-friends followed him down one by one — sleepy <b>Cappuccino</b>,
+        girly <b>Mocha</b>, know-it-all <b>Espresso</b>, shy <b>Chiffon</b>, and baby <b>Milk</b> —
+        and together they turned a quiet café into the warmest corner of Sanrio Town. When the weather
+        is fine, he still takes off for a lap around the sky. He always comes back before the
+        cinnamon rolls cool.</p>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3 class="h-cute" style="color:var(--c-accent)"><span class="dot"></span>Personality</h3>
+      <div class="chips">
+        <span class="chip">gentle &amp; soft-spoken</span>
+        <span class="chip">shy with strangers</span>
+        <span class="chip">fiercely loyal</span>
+        <span class="chip">professional lap-napper</span>
+        <span class="chip">brave once airborne</span>
+        <span class="chip">smells faintly of pastry</span>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3 class="h-cute" style="color:var(--c-accent)"><span class="dot"></span>Design notes</h3>
+      <p class="hint" style="font-size:.85rem;opacity:.75;margin-top:6px">Hover the pulsing dots on the drawing above — or these cards.</p>
+      <ul class="features">
+        <li data-spot="c1"><span class="fnum">1</span><div><b>The ears</b><p>Longer than his whole body and aerodynamically ridiculous, yet they carry him anywhere. Artists say they're the hardest part to draw at the right "floppiness".</p></div></li>
+        <li data-spot="c2"><span class="fnum">2</span><div><b>Cinnamon-roll tail</b><p>A perfect plump spiral — the single detail that inspired his name and the café's signature pastry.</p></div></li>
+        <li data-spot="c3"><span class="fnum">3</span><div><b>Sky-blue eyes</b><p>Round, wide-set and always slightly amazed, as if the ground is still a novelty to him.</p></div></li>
+        <li data-spot="c4"><span class="fnum">4</span><div><b>Marshmallow build</b><p>All soft curves: white body, stubby paws, rosy cheeks. Officially plump, unofficially huggable.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="sec-block rv">
+      <h3 class="h-cute" style="color:var(--c-accent)"><span class="dot"></span>Notable appearances &amp; looks</h3>
+      <div class="apps-row">
+        <article class="app-card"><span class="yr">2001</span><h4>Debut as "Cinnamon"</h4><p>Launched as the star of Sanrio's Café Cinnamon world, later renamed Cinnamoroll worldwide.</p></article>
+        <article class="app-card"><span class="yr">2007</span><h4>Cinnamoroll: The Movie</h4><p>His own animated feature film, sending the café crew on a big-screen adventure.</p></article>
+        <article class="app-card"><span class="yr">2017 →</span><h4>Ranking champion</h4><p>A repeat #1 in the fan-voted Sanrio Character Ranking — a near-permanent resident of the podium ever since.</p></article>
+        <article class="app-card"><span class="yr">Alt looks</span><h4>Many hats, one puppy</h4><p>Barista aprons, angel-idol outfits, pastel sailor fits and anniversary crowns — the ears always stay out.</p></article>
+      </div>
+    </div>
+
+    <div class="toybox rv">
+      <h3 class="h-cute" style="color:var(--c-accent)">Flight school ✈</h3>
+      <p class="hint">Cleared for takeoff over the café. Psst — his tail is hiding a secret, if you're persistent.</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <button class="btn" id="flyBtn" type="button">Take off!</button>
+        <button class="btn" id="flapBtn" type="button" style="background:linear-gradient(180deg,#8fc7f0,#5aa9e6)">Flap those ears</button>
+      </div>
+    </div>
+  </div>
+  <svg class="divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 V48 C180 8 360 88 540 52 C720 16 900 80 1080 50 C1260 20 1370 60 1440 44 V90 Z" fill="#ffe6a1"/>
+  </svg>
+</section>
+<!-- ============ GUDETAMA ============ -->
+<section class="world" id="gude" aria-label="Gudetama">
+  <div class="egg-dots" aria-hidden="true"></div>
+  <div class="world-inner">
+    <div class="intro">
+      <div>
+        <p class="kicker rv">13:00 — Shelf 2 of the fridge</p>
+        <h2 class="h-cute big-name rv" style="--d:.05s">gudetama</h2>
+        <p class="tagline rv" style="--d:.1s">the egg that saw its future (breakfast) and simply declined to participate.</p>
+        <div class="prose rv" style="--d:.15s">
+          <p>Gudetama is an egg yolk with no plans, no hustle, and no shell it's willing to stand up in.
+          Whether served on rice, in a bowl, or dangling off a spoon, it responds to every situation
+          with the same soul-deep sigh. It is the most relatable resident of Sanrio Town, and it
+          would like you to lower your voice.</p>
+        </div>
+        <div class="statcard rv" style="--d:.2s">
+          <h4>Character file · No. 02</h4>
+          <dl>
+            <dt>Species</dt><dd>Egg yolk (gender: unknown, unbothered)</dd>
+            <dt>Birthday</dt><dd>Unregistered — hatching is effort</dd>
+            <dt>Debut</dt><dd>2013, Sanrio</dd>
+            <dt>Home</dt><dd>Wherever it was left</dd>
+            <dt>Skill</dt><dd>Advanced sighing, semi-pro wobbling</dd>
+            <dt>Motto</dt><dd>"gude gude" — limp &amp; lazy</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="figure-wrap rv" id="gudeWrap" style="--d:.1s">
+        <div class="steam" style="left:18%;top:8%;animation-delay:0s" aria-hidden="true"></div>
+        <div class="steam" style="left:26%;top:5%;animation-delay:1.2s" aria-hidden="true"></div>
+        <div class="steam" style="left:74%;top:9%;animation-delay:2.1s" aria-hidden="true"></div>
+        <div class="gude-bubble" id="gudeBubble" aria-hidden="true">meh.</div>
+        <svg id="gudeFig" viewBox="0 0 380 270" role="img" aria-label="Hand-drawn Gudetama lying on egg white — poke it">
+          <defs>
+            <radialGradient id="gyolk" cx="42%" cy="32%" r="80%">
+              <stop offset="0%" stop-color="#ffe27a"/><stop offset="55%" stop-color="#ffca3e"/><stop offset="100%" stop-color="#f5a623"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="190" cy="228" rx="160" ry="20" fill="rgba(217,131,36,.15)"/>
+          <path d="M42 214 C26 178 78 152 122 160 C138 128 250 124 276 158 C330 150 362 180 348 208 C338 234 62 238 42 214 Z" fill="#fffdf4" stroke="#f0e0b4" stroke-width="3.5"/>
+          <g opacity=".9">
+            <path d="M54 152 a30 24 0 0 1 60 0 l-10 -11 -10 11 -10 -11 -10 11 -10 -11 z" fill="#fff" stroke="#e8dcc0" stroke-width="3" stroke-linejoin="round" transform="rotate(-12 84 140)"/>
+          </g>
+          <g id="gudeBodyG">
+            <ellipse cx="196" cy="168" rx="74" ry="56" fill="url(#gyolk)" stroke="#e8930c" stroke-width="3.5"/>
+            <path d="M244 124 q12 15 3 30" fill="none" stroke="#e8930c" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="152" cy="212" rx="14" ry="8" fill="url(#gyolk)" stroke="#e8930c" stroke-width="3"/>
+            <ellipse cx="222" cy="215" rx="14" ry="8" fill="url(#gyolk)" stroke="#e8930c" stroke-width="3"/>
+            <g id="gudeAwake">
+              <path d="M160 148 h14 M200 148 h14" stroke="#6b4c12" stroke-width="3.4" stroke-linecap="round"/>
+              <ellipse cx="167" cy="156" rx="3" ry="4.2" fill="#6b4c12"/>
+              <ellipse cx="207" cy="156" rx="3" ry="4.2" fill="#6b4c12"/>
+            </g>
+            <g id="gudeSleep" style="display:none">
+              <path d="M160 154 q7 6 14 0 M200 154 q7 6 14 0" stroke="#6b4c12" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+            </g>
+            <path id="gudeMouth" d="M182 178 q7 5 14 0" fill="none" stroke="#6b4c12" stroke-width="3.4" stroke-linecap="round"/>
+            <ellipse cx="150" cy="150" rx="10" ry="14" fill="#fff" opacity=".35" transform="rotate(-18 150 150)"/>
+          </g>
+          <g id="baconG" aria-hidden="true">
+            <rect x="126" y="146" width="152" height="74" rx="26" fill="#ef7a85" stroke="#c94f5c" stroke-width="3.5"/>
+            <path d="M136 170 q19 -9 38 0 t38 0 t38 0" fill="none" stroke="#ffd9c9" stroke-width="7" stroke-linecap="round"/>
+            <path d="M136 196 q19 -9 38 0 t38 0 t38 0" fill="none" stroke="#ffd9c9" stroke-width="7" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <button class="hotspot" style="--hx:53%;--hy:38%" data-spot="g1" data-tip="One (1) glossy yolk, sunny side perpetually down" aria-label="Feature: the yolk"></button>
+        <button class="hotspot" style="--hx:66%;--hy:47%" data-side="left" data-spot="g2" data-tip="The famous cleft. Yes, it's canon." aria-label="Feature: the cleft"></button>
+        <button class="hotspot" style="--hx:20%;--hy:52%" data-side="right" data-spot="g4" data-tip="Emergency eggshell: bathtub, helmet, pants" aria-label="Feature: eggshell"></button>
+        <button class="hotspot" style="--hx:44%;--hy:72%" data-spot="g3" data-tip="Egg-white mattress (do not fold)" aria-label="Feature: egg white bed"></button>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>the story so far (ugh, fine)</h3>
+      <div class="lore-panel prose">
+        <p class="lp-first">Back in 2013, Sanrio held an internal contest to design food characters.
+        Gudetama — from <i>gude gude</i> ("limp, lazy") plus <i>tamago</i> ("egg") — placed only
+        second, losing to a cheerful salmon fillet. Then something strange happened: the lazy egg
+        refused to go away. Apathy, it turns out, is universal.</p>
+        <p>Within a year it had its own daily one-minute morning cartoons on Japanese TV — hundreds of
+        them — in which it is boiled, fried, rolled and seasoned, and complains through all of it. Its
+        live-action segments star <b>Nisetama-san</b>, a fully grown man in an egg-yolk bodysuit,
+        because of course they do. In 2022 it slouched onto Netflix with the hyperactive chick
+        <b>Shakipiyo</b> to search for its mother, a journey it undertook mostly horizontally.</p>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>personality (chips may slump)</h3>
+      <div class="chips">
+        <span class="chip" style="--rot:-2deg">professionally limp</span>
+        <span class="chip" style="--rot:1.5deg">brutally honest</span>
+        <span class="chip" style="--rot:-1deg">allergic to mornings</span>
+        <span class="chip" style="--rot:2.5deg">secretly a good listener</span>
+        <span class="chip" style="--rot:-2.5deg">dreams of nothing, often</span>
+        <span class="chip" style="--rot:1deg">weirdly comforting</span>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>design notes</h3>
+      <p class="hint" style="font-size:.85rem;opacity:.75;margin-top:6px">The pulsing dots on the drawing explain the anatomy. Poking the egg is allowed and encouraged.</p>
+      <ul class="features">
+        <li data-spot="g1"><span class="fnum">1</span><div><b>The yolk</b><p>A soft gradient blob with two tired eyes and a flat little mouth. Its whole design brief was "give up, but cutely".</p></div></li>
+        <li data-spot="g2"><span class="fnum">2</span><div><b>The cleft</b><p>The single line on its rear is one of the most recognizable details in modern character design. Sanrio's bravest decision.</p></div></li>
+        <li data-spot="g3"><span class="fnum">3</span><div><b>Egg-white bed</b><p>Part mattress, part clothing, part escape pod. Gudetama can hide under it, wear it, or ooze across it.</p></div></li>
+        <li data-spot="g4"><span class="fnum">4</span><div><b>The shell &amp; the bacon</b><p>Its two accessories: an eggshell (bathtub, helmet, pants) and a strip of bacon used exclusively as a blanket.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>notable appearances &amp; forms</h3>
+      <div class="apps-row">
+        <article class="app-card"><span class="yr">2013</span><h4>Contest runner-up</h4><p>Lost the design vote to Kirimi-chan the salmon fillet. History has ruled this an upset.</p></article>
+        <article class="app-card"><span class="yr">2014 →</span><h4>Daily TV shorts</h4><p>Hundreds of one-minute TBS morning cartoons of pure, seasoned despair.</p></article>
+        <article class="app-card"><span class="yr">2022</span><h4>An Eggcellent Adventure</h4><p>Netflix series: one lazy egg, one eager chick, one very slow road trip to find mom.</p></article>
+        <article class="app-card"><span class="yr">Alt forms</span><h4>Served every way</h4><p>On rice, as sushi, rolled in tamagoyaki, raw in shell, over-easy — same face in every dish.</p></article>
+      </div>
+    </div>
+
+    <div class="toybox rv">
+      <h3 class="h-cute" style="color:var(--g-deep)">motivation station</h3>
+      <p class="hint">Scientists agree it cannot be motivated. Prove them right. (Also: poke the egg. Tuck it in. Let it nap.)</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+        <button class="btn" id="motivateBtn" type="button">Motivate Gudetama!</button>
+        <button class="btn" id="baconBtn" type="button">Tuck in the bacon blanket</button>
+        <button class="btn" id="snoozeBtn" type="button">Grant a nap</button>
+      </div>
+      <div class="meter" aria-label="Gudetama motivation meter">
+        <div class="fill" id="motFill"></div>
+        <div class="pct" id="motPct">motivation: 0%</div>
+      </div>
+      <p id="motLog" style="margin-top:10px;font-family:'Gochi Hand',cursive;font-size:1.05rem;min-height:1.6em" aria-live="polite"></p>
+    </div>
+  </div>
+  <svg class="divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 V50 C160 90 320 12 480 40 C640 68 800 14 960 42 C1120 70 1300 20 1440 52 V90 Z" fill="#241238"/>
+  </svg>
+</section>
+<!-- ============ KUROMI ============ -->
+<section class="world" id="kuromi" aria-label="Kuromi">
+  <div class="kstars" id="kstars" aria-hidden="true"></div>
+  <div class="neon-grid" aria-hidden="true"></div>
+  <div class="world-inner">
+    <div class="intro">
+      <div class="figure-wrap rv" id="kuromiWrap">
+        <svg id="kuromiFig" viewBox="0 0 340 340" role="img" aria-label="Hand-drawn Kuromi — click the skull on her hood">
+          <g id="kuromiTail" style="transform-box:fill-box;transform-origin:6% 94%">
+            <path d="M224 282 C262 274 282 250 278 220" fill="none" stroke="#1d1130" stroke-width="9" stroke-linecap="round"/>
+            <path d="M278 202 l-13 22 h26 z" fill="#1d1130"/>
+          </g>
+          <g id="kEarL" style="transform-box:fill-box;transform-origin:80% 95%">
+            <path d="M150 122 C126 62 100 26 74 14 C80 60 94 98 112 132 Z" fill="#1d1130" stroke="#a25dff" stroke-width="2.5"/>
+          </g>
+          <g id="kEarR" style="transform-box:fill-box;transform-origin:20% 95%">
+            <path d="M190 122 C214 62 240 26 266 14 C260 60 246 98 228 132 Z" fill="#1d1130" stroke="#a25dff" stroke-width="2.5"/>
+          </g>
+          <ellipse cx="170" cy="282" rx="58" ry="38" fill="#1d1130" stroke="#a25dff" stroke-width="2.5"/>
+          <ellipse cx="138" cy="314" rx="17" ry="9" fill="#1d1130"/>
+          <ellipse cx="202" cy="314" rx="17" ry="9" fill="#1d1130"/>
+          <ellipse cx="170" cy="178" rx="99" ry="89" fill="#1d1130" stroke="#a25dff" stroke-width="2.5"/>
+          <ellipse cx="170" cy="196" rx="64" ry="52" fill="#fff6fb"/>
+          <g class="eye" data-eye>
+            <ellipse cx="146" cy="192" rx="7.5" ry="10.5" fill="#2a1a3a"/>
+            <circle cx="143.5" cy="187.5" r="2.4" fill="#fff"/>
+          </g>
+          <g class="eye" data-eye>
+            <ellipse cx="194" cy="192" rx="7.5" ry="10.5" fill="#2a1a3a"/>
+            <circle cx="191.5" cy="187.5" r="2.4" fill="#fff"/>
+          </g>
+          <path d="M134 179 l22 7 M206 179 l-22 7" stroke="#1d1130" stroke-width="4.5" stroke-linecap="round"/>
+          <ellipse cx="122" cy="212" rx="10" ry="6" fill="#ffb7d5"/>
+          <ellipse cx="218" cy="212" rx="10" ry="6" fill="#ffb7d5"/>
+          <path d="M156 220 q12 11 28 3" fill="none" stroke="#2a1a3a" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M175 225 l4.5 8 6 -6.5 z" fill="#fff" stroke="#2a1a3a" stroke-width="1.6" stroke-linejoin="round"/>
+          <g id="skullBtn" role="button" tabindex="0" aria-label="The skull on Kuromi's hood — toggles mischief mode">
+            <circle class="skull-glow" cx="170" cy="116" r="30" fill="none" stroke="#ff2d95" stroke-width="3" opacity="0" style="transition:opacity .3s"/>
+            <circle cx="170" cy="112" r="20" fill="#ff77b8"/>
+            <rect x="159" y="126" width="22" height="10" rx="4.5" fill="#ff77b8"/>
+            <g id="skullFace">
+              <circle cx="162.5" cy="110" r="3.6" fill="#1d1130"/>
+              <circle cx="177.5" cy="110" r="3.6" fill="#1d1130"/>
+              <path d="M170 117 l-3 4.5 h6 z" fill="#1d1130"/>
+            </g>
+          </g>
+        </svg>
+        <button class="hotspot" style="--hx:24%;--hy:12%" data-side="right" data-spot="k1" data-tip="Imp ears on the hood — antennas for trouble" aria-label="Feature: hood ears"></button>
+        <button class="hotspot" style="--hx:50%;--hy:34%" data-spot="k2" data-tip="Mood-ring skull: its face changes with her feelings" aria-label="Feature: skull"></button>
+        <button class="hotspot" style="--hx:43%;--hy:56%" data-spot="k3" data-tip="Trickster eyes + one proud little fang" aria-label="Feature: eyes"></button>
+        <button class="hotspot" style="--hx:84%;--hy:66%" data-side="left" data-spot="k4" data-tip="Devil tail — wags when scheming (always)" aria-label="Feature: tail"></button>
+      </div>
+      <div>
+        <p class="kicker rv">23:00 — Back-alley stage</p>
+        <h2 class="k-head big-name glitch rv" data-txt="KUROMI" style="--d:.05s">KUROMI</h2>
+        <p class="tagline rv" style="--d:.1s">Self-declared rival of My Melody. Gang leader. Diary keeper. Softer than she will ever admit.</p>
+        <div class="prose rv" style="--d:.15s">
+          <p>Kuromi wears a black jester hood with a pink skull that changes its expression to match her
+          mood, and a devil tail that never stops scheming. She rides at the front of her biker gang
+          <b>KUROMI's 5</b>, declares war on cuteness — and then secretly stays up all night reading
+          romance novels. The punk shell is real. So is the marshmallow inside it.</p>
+        </div>
+        <div class="statcard rv" style="--d:.2s">
+          <h4>Character file · No. 03</h4>
+          <dl>
+            <dt>Species</dt><dd>Ask her yourself. Carefully.</dd>
+            <dt>Birthday</dt><dd>October 31 — yes, Halloween</dd>
+            <dt>Debut</dt><dd>2005, "Onegai My Melody"</dd>
+            <dt>Home</dt><dd>Mariland (uninvited)</dd>
+            <dt>Crew</dt><dd>KUROMI's 5 + Baku, a flying tapir</dd>
+            <dt>Skill</dt><dd>Grudge journaling, dramatic exits</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>THE STORY SO FAR</h3>
+      <div class="lore-panel prose">
+        <p class="lp-first">She crashed into the world in 2005 as the villain of the anime
+        <i>Onegai My Melody</i>, blasting out of Mariland on the back of Baku, her big purple flying
+        tapir, with one mission: ruin My Melody's perfect little life. It went badly. It keeps going
+        badly. She keeps a written record of exactly how badly in the <b>Kuromi Diary</b> — officially
+        a ledger of grudges, unofficially a swoon journal about every handsome face she's ever seen.</p>
+        <p>Then the strangest plot twist of all: the world fell for the villain. Two decades on, Kuromi
+        is one of Sanrio's biggest stars — an icon of do-it-yourself punk cuteness whose fans decided
+        that "rival" just means "main character with better eyeliner". My Melody, infuriatingly,
+        considers her a dear friend. The diary has thoughts about that too.</p>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>PERSONALITY</h3>
+      <div class="chips">
+        <span class="chip">punk exterior</span>
+        <span class="chip">hopeless romantic core</span>
+        <span class="chip">grudge archivist</span>
+        <span class="chip">gang leader energy</span>
+        <span class="chip">secretly loves cute things</span>
+        <span class="chip">dramatic exit specialist</span>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>DESIGN NOTES</h3>
+      <p class="hint" style="font-size:.85rem;opacity:.75;margin-top:6px">The neon dots on the drawing mark the essentials. The skull is clickable — you've been warned.</p>
+      <ul class="features">
+        <li data-spot="k2"><span class="fnum">1</span><div><b>The mood-skull</b><p>The pink skull on her hood isn't decoration — canonically its face shifts with her emotions. A built-in lie detector she can't turn off.</p></div></li>
+        <li data-spot="k1"><span class="fnum">2</span><div><b>Black jester hood</b><p>The silhouette that made her famous: My Melody's soft bunny hood, redrawn in black with impish points.</p></div></li>
+        <li data-spot="k3"><span class="fnum">3</span><div><b>Smirk with fang</b><p>Half-lidded trickster eyes, pink blush, one small fang. The face of someone who already hid your left shoe.</p></div></li>
+        <li data-spot="k4"><span class="fnum">4</span><div><b>Devil tail</b><p>A thin black tail with a spade tip. Officially for balance on the motorbike. Officially.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>NOTABLE APPEARANCES &amp; LOOKS</h3>
+      <div class="apps-row">
+        <article class="app-card"><span class="yr">2005</span><h4>Onegai My Melody</h4><p>Her anime debut as the antagonist — collecting dark musical notes and stealing every scene she was in.</p></article>
+        <article class="app-card"><span class="yr">2020s</span><h4>#KUROMIfy the World</h4><p>Sanrio's campaign crowning her an ambassador of loving what you love, loudly and in black.</p></article>
+        <article class="app-card"><span class="yr">2023</span><h4>Kuromi's Pretty Journey</h4><p>A stop-motion series about chasing big dreams — proof the "villain" was the protagonist all along.</p></article>
+        <article class="app-card"><span class="yr">Alt looks</span><h4>Rocker · idol · baker</h4><p>Leather-and-studs stage fits, pastel-goth idol looks, even a pastry chef era. The hood stays on.</p></article>
+      </div>
+    </div>
+
+    <div class="sec-block rv">
+      <h3><span class="dot"></span>STOLEN DIARY PAGES</h3>
+      <div class="diary">
+        <div class="diary-card" style="--rot:-2deg"><div class="d-date">entry 0413</div><p>My Melody smiled at me today. Disgusting. Revolting. …I saved a picture of it in my locket. FOR EVIDENCE.</p></div>
+        <div class="diary-card" style="--rot:1.6deg"><div class="d-date">entry 0666</div><p>Being a villain is a full-time job with no holidays. The benefits are snacks and the snacks are stolen. 10/10.</p></div>
+        <div class="diary-card" style="--rot:-1.2deg"><div class="d-date">entry 1031</div><p>Punk rule #5: if you can't beat them… look better than them. Bought new eyeliner. War continues tomorrow.</p></div>
+      </div>
+    </div>
+
+    <div class="toybox rv">
+      <h3 class="k-head" style="font-size:clamp(1.2rem,3.4vw,1.7rem)">BACK-ALLEY SOUNDCHECK</h3>
+      <p class="hint">Turn sound on up top, then smash the amps. Play all four fast and KUROMI's 5 might approve.</p>
+      <div class="amp-pads">
+        <button class="pad" type="button" data-chord="82.41">E<small>power chord</small></button>
+        <button class="pad" type="button" data-chord="110.00">A<small>power chord</small></button>
+        <button class="pad" type="button" data-chord="146.83">D<small>power chord</small></button>
+        <button class="pad" type="button" data-chord="196.00">G<small>power chord</small></button>
+      </div>
+    </div>
+  </div>
+  <svg class="divider" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90 V60 C240 20 480 90 720 55 C960 20 1200 85 1440 50 V90 Z" fill="#0d0618"/>
+  </svg>
+</section>
+
+<footer>
+  <div class="trio" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="9" ry="7" fill="#fff"/><ellipse cx="4.5" cy="12" rx="3" ry="4.6" fill="#fff"/><ellipse cx="19.5" cy="12" rx="3" ry="4.6" fill="#fff"/><circle cx="9.5" cy="13.5" r="1" fill="#28517c"/><circle cx="14.5" cy="13.5" r="1" fill="#28517c"/></svg>
+    <svg width="34" height="34" viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="10" ry="4.4" fill="#fffdf4"/><ellipse cx="12" cy="13" rx="6" ry="5" fill="#ffca3e"/><path d="M9.7 12.6h1.6M12.7 12.6h1.6" stroke="#7a5510" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 9C5.5 4.5 4 3 4.3 2.6 5.3 2.3 7.4 4 9.2 6.8zM16 9c2.5-4.5 4-6 3.7-6.4C18.7 2.3 16.6 4 14.8 6.8z" fill="#2a1a3a"/><circle cx="12" cy="13" r="7.6" fill="#2a1a3a"/><ellipse cx="12" cy="14.8" rx="5" ry="4" fill="#fff6fb"/><circle cx="12" cy="9" r="2.3" fill="#ff77b8"/><circle cx="10" cy="14.6" r=".9" fill="#2a1a3a"/><circle cx="14" cy="14.6" r=".9" fill="#2a1a3a"/></svg>
+  </div>
+  <p><b>One Day in Sanrio Town</b> — an unofficial fan tribute. It is now well past midnight; the egg has been asleep since paragraph two.</p>
+  <p class="legal">Cinnamoroll, Gudetama, Kuromi and all related characters are © Sanrio Co., Ltd. This page is fan-made,
+  non-commercial, and contains no copyrighted assets — every drawing here is original CSS &amp; SVG made with love (and mild sleep deprivation).</p>
+  <p class="konami-hint">↑ ↑ ↓ ↓ ← → ← → B A</p>
+</footer>
+<style>
+body.chaos .skull-glow{opacity:1 !important}
+.gude-bubble{white-space:normal;width:max-content;text-align:center}
+</style>
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var rand=function(a,b){return a+Math.random()*(b-a)};
+
+/* ---------- hero title letters ---------- */
+(function(){
+  var words="One Day in Sanrio Town".split(" "), el=$("#heroTitle"), idx=0;
+  words.forEach(function(word,wi){
+    if(wi)el.appendChild(document.createTextNode(" "));
+    var w=document.createElement("span");w.className="htw";
+    word.split("").forEach(function(ch){
+      var sp=document.createElement("span");sp.className="ht";sp.textContent=ch;
+      sp.style.setProperty("--i",idx++);w.appendChild(sp);
+    });
+    el.appendChild(w);
+  });
+})();
+
+/* ---------- ticker loop ---------- */
+(function(){var tr=$("#tickerTrack");tr.innerHTML+=tr.innerHTML;})();
+
+/* ---------- kuromi stars ---------- */
+(function(){
+  var wrap=$("#kstars"),i,s;
+  for(i=0;i<42;i++){
+    s=document.createElement("div");s.className="kstar";
+    s.style.left=rand(0,100)+"%";s.style.top=rand(0,100)+"%";
+    s.style.setProperty("--tw",rand(1.8,4.5)+"s");
+    s.style.animationDelay=rand(0,4)+"s";
+    if(Math.random()<0.25){s.style.width=s.style.height="6px";s.style.background="#ffb7d5"}
+    wrap.appendChild(s);
+  }
+})();
+
+/* ---------- toast ---------- */
+var toastEl=$("#toast"),toastT;
+function toast(msg,ms){
+  clearTimeout(toastT);toastEl.textContent=msg;toastEl.classList.add("show");
+  toastT=setTimeout(function(){toastEl.classList.remove("show")},ms||2800);
+}
+
+/* ---------- audio engine ---------- */
+var AC=null,master=null,soundOn=false;
+function ensureAudio(){
+  if(AC)return true;
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;
+    AC=new Ctx();master=AC.createGain();master.gain.value=.16;master.connect(AC.destination);
+  }catch(e){return false}
+  return true;
+}
+function note(freq,opt){
+  if(!soundOn||!AC)return;opt=opt||{};
+  try{
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=opt.type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(opt.slideTo)o.frequency.exponentialRampToValueAtTime(opt.slideTo,t+(opt.dur||.2));
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(opt.vol||.5,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+(opt.dur||.2));
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+(opt.dur||.2)+.05);
+  }catch(e){}
+}
+function noiseBurst(dur,vol,f0,f1){
+  if(!soundOn||!AC)return;
+  try{
+    var t=AC.currentTime,len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),
+        d=buf.getChannelData(0),i,src=AC.createBufferSource(),g=AC.createGain(),flt=AC.createBiquadFilter();
+    for(i=0;i<len;i++)d[i]=Math.random()*2-1;
+    src.buffer=buf;flt.type="bandpass";flt.frequency.setValueAtTime(f0||800,t);
+    if(f1)flt.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    src.connect(flt);flt.connect(g);g.connect(master);src.start(t);src.stop(t+dur);
+  }catch(e){}
+}
+function powerChord(f){
+  note(f,{type:"square",dur:.5,vol:.4});
+  note(f*1.5,{type:"square",dur:.45,vol:.22});
+  note(f*2,{type:"sawtooth",dur:.4,vol:.16});
+  noiseBurst(.12,.25,3000,600);
+}
+function motif(world){
+  if(!soundOn)return;
+  var seqs={hero:[[392,0],[523,.12],[659,.24]],
+    cinna:[[523,0],[659,.11],[784,.22],[1047,.33]],
+    gude:[[262,0],[247,.28],[220,.6]],
+    kuromi:[[165,0],[196,.1],[220,.2],[330,.3]]};
+  var s=seqs[world]||[];
+  s.forEach(function(n){
+    setTimeout(function(){note(n[0],{type:world==="kuromi"?"square":world==="gude"?"triangle":"sine",dur:world==="gude"?.4:.22,vol:.4})},n[1]*1000);
+  });
+}
+var lastBlip=0;
+function blip(){
+  var t=Date.now();if(t-lastBlip<70)return;lastBlip=t;
+  var w=document.body.dataset.world,scale=[523,587,659,784,880,1047];
+  if(w==="gude")scale=[196,220,262,294];
+  if(w==="kuromi")scale=[330,392,440,494];
+  note(scale[Math.floor(Math.random()*scale.length)],{type:w==="kuromi"?"square":"sine",dur:.09,vol:.18});
+}
+$("#soundBtn").addEventListener("click",function(){
+  if(!ensureAudio()){toast("audio not supported here, sorry!");return}
+  if(AC.state==="suspended")AC.resume();
+  soundOn=!soundOn;this.classList.toggle("on",soundOn);this.setAttribute("aria-pressed",soundOn);
+  if(soundOn){motif(document.body.dataset.world);toast("sound on ♪ — hover & click around")}
+  else toast("sound off");
+});
+
+/* ---------- fx canvas particles ---------- */
+var cv=$("#fx"),cx=cv.getContext("2d"),parts=[],DPR=1;
+function sizeCanvas(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.floor(innerWidth*DPR);cv.height=Math.floor(innerHeight*DPR);
+  cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+}
+sizeCanvas();
+var PAL={
+  hero:["#ff7bb0","#ffd1e4","#ffe9b3","#c9e8ff"],
+  cinna:["#5aa9e6","#bfe4ff","#ffffff","#ffc2d8"],
+  gude:["#f5a623","#ffe27a","#fffdf4","#e8930c"],
+  kuromi:["#ff2d95","#a25dff","#41e8ff","#ffffff"]
+};
+function spawn(x,y,world,n,big){
+  if(reduced)return;
+  var pal=PAL[world]||PAL.hero,i,kind;
+  for(i=0;i<n;i++){
+    kind="circle";
+    var r=Math.random();
+    if(world==="kuromi")kind=r<.5?"star":(r<.75?"glyph":"circle");
+    else if(world==="gude")kind=r<.4?"glyph":"circle";
+    else if(world==="cinna")kind=r<.3?"star":"circle";
+    else kind=r<.4?"heart":(r<.7?"star":"circle");
+    parts.push({
+      x:x,y:y,vx:rand(-3.2,3.2)*(big?1.8:1),vy:rand(-4.5,-.5)*(big?1.6:1),
+      life:1,decay:rand(.012,.03),size:rand(3,big?11:7),
+      color:pal[Math.floor(Math.random()*pal.length)],
+      kind:kind,glyph:world==="gude"?"z":"♪",rot:rand(0,6.3),vr:rand(-.15,.15),grav:.12
+    });
+    if(parts.length>420)parts.shift();
+  }
+}
+function drawStar(px,py,r,rot){
+  cx.beginPath();var i,a;
+  for(i=0;i<10;i++){a=rot+i*Math.PI/5;var rr=i%2?r*.45:r;
+    cx[i?"lineTo":"moveTo"](px+Math.cos(a)*rr,py+Math.sin(a)*rr);}
+  cx.closePath();cx.fill();
+}
+function drawHeart(px,py,r,rot){
+  cx.save();cx.translate(px,py);cx.rotate(rot);cx.scale(r/10,r/10);
+  cx.beginPath();cx.moveTo(0,4);
+  cx.bezierCurveTo(-9,-4,-4,-11,0,-5);cx.bezierCurveTo(4,-11,9,-4,0,4);
+  cx.closePath();cx.fill();cx.restore();
+}
+/* ---------- cursor ---------- */
+var fine=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+var dot=$(".cursor-dot"),ring=$(".cursor-ring");
+var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,lastTrail=0;
+if(fine)document.body.classList.add("has-cursor");
+document.addEventListener("pointermove",function(e){
+  mx=e.clientX;my=e.clientY;
+  if(fine&&!reduced){
+    var t=Date.now();
+    if(t-lastTrail>90){lastTrail=t;
+      parts.push({x:mx,y:my,vx:rand(-.4,.4),vy:rand(-.7,-.1),life:.7,decay:.04,size:rand(1.5,3.4),
+        color:PAL[document.body.dataset.world||"hero"][0],kind:"circle",rot:0,vr:0,grav:0});
+    }
+  }
+},{passive:true});
+document.addEventListener("mouseover",function(e){
+  var hot=e.target.closest&&e.target.closest("a,button,.chip,.app-card,.pad,#cinnaTail,#skullBtn,#gudeBodyG,.diary-card");
+  document.body.classList.toggle("cursor-hot",!!hot);
+  if(hot)blip();
+});
+
+/* ---------- eye tracking ---------- */
+var eyeSvgs=[$("#cinnaFig"),$("#kuromiFig")].filter(Boolean);
+function trackEyes(){
+  eyeSvgs.forEach(function(svg){
+    var r=svg.getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight)return;
+    var dx=clamp((mx-(r.left+r.width/2))/r.width,-0.5,0.5),
+        dy=clamp((my-(r.top+r.height/2))/r.height,-0.5,0.5);
+    $$("[data-eye]",svg).forEach(function(g){
+      g.setAttribute("transform","translate("+(dx*10)+" "+(dy*7)+")");
+    });
+  });
+}
+
+/* ---------- gudetama wobble spring ---------- */
+var gs=0,gv=0,gudeBody=$("#gudeBodyG");
+function pokeGude(power){gv+=power||.55}
+function springStep(){
+  if(Math.abs(gs)<.0004&&Math.abs(gv)<.0004){if(gs!==0){gs=0;gudeBody.setAttribute("transform","")}return}
+  gv+=-gs*.25-gv*.075;gs+=gv;
+  var sx=1+gs,sy=1-gs;
+  gudeBody.setAttribute("transform","translate("+(196-196*sx)+" "+(168-168*sy)+") scale("+sx+" "+sy+")");
+}
+
+/* ---------- master rAF loop ---------- */
+function frame(){
+  /* cursor */
+  if(fine){
+    rx+=(mx-rx)*.16;ry+=(my-ry)*.16;
+    dot.style.transform="translate("+(mx-4.5)+"px,"+(my-4.5)+"px)";
+    ring.style.transform="translate("+(rx-19)+"px,"+(ry-19)+"px)";
+  }
+  /* particles */
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(parts.length){
+    cx.save();cx.scale(DPR,DPR);
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav;p.rot+=p.vr;p.life-=p.decay;
+      if(p.life<=0){parts.splice(i,1);continue}
+      cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.color;
+      if(p.kind==="star")drawStar(p.x,p.y,p.size,p.rot);
+      else if(p.kind==="heart")drawHeart(p.x,p.y,p.size,p.rot);
+      else if(p.kind==="glyph"){
+        cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot*.5);
+        cx.font="700 "+(p.size*3)+"px 'Gochi Hand',cursive";cx.fillText(p.glyph,0,0);cx.restore();
+      }else{cx.beginPath();cx.arc(p.x,p.y,p.size*.55,0,6.3);cx.fill()}
+    }
+    cx.restore();cx.globalAlpha=1;
+  }
+  springStep();
+  trackEyes();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- click bursts ---------- */
+document.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest(".topnav"))return;
+  spawn(e.clientX,e.clientY,document.body.dataset.world||"hero",10,false);
+},{passive:true});
+
+/* ---------- scroll: worlds, clock, parallax ---------- */
+var worlds=[["hero",$("#hero")],["cinna",$("#cinna")],["gude",$("#gude")],["kuromi",$("#kuromi")]];
+var clouds=$$(".cloud-layer"),cinnaSec=$("#cinna");
+var clockTime=$("#clockTime"),clockLabel=$("#clockLabel");
+var labels={hero:"dawn",cinna:"morning",gude:"afternoon",kuromi:"midnight"};
+var ticking=false;
+function onScroll(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+    ticking=false;
+    var y=window.scrollY||window.pageYOffset,mid=y+innerHeight*.45,w="hero",i;
+    for(i=0;i<worlds.length;i++){if(worlds[i][1].offsetTop<=mid)w=worlds[i][0]}
+    if(document.body.dataset.world!==w){
+      document.body.dataset.world=w;
+      $$(".navlink").forEach(function(a){a.classList.toggle("active",a.dataset.w===w)});
+      clockLabel.textContent=labels[w];
+      motif(w);
+    }
+    var doc=document.documentElement,maxY=doc.scrollHeight-innerHeight||1;
+    /* town time: piecewise anchors so each world starts at its ticket time */
+    var vh=innerHeight*.45,
+        anchors=[[0,360],[worlds[1][1].offsetTop-vh,420],[worlds[2][1].offsetTop-vh,780],
+                 [worlds[3][1].offsetTop-vh,1380],[maxY,1439]];
+    var mins=1439,k;
+    for(k=0;k<anchors.length-1;k++){
+      if(y<=anchors[k+1][0]){
+        var span=anchors[k+1][0]-anchors[k][0]||1;
+        mins=Math.round(anchors[k][1]+clamp((y-anchors[k][0])/span,0,1)*(anchors[k+1][1]-anchors[k][1]));
+        break;
+      }
+    }
+    var hh=Math.floor(mins/60)%24,mm=mins%60;
+    clockTime.textContent=(hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+    if(!reduced){
+      var st=cinnaSec.offsetTop;
+      clouds.forEach(function(c){
+        c.style.transform="translateY("+((y-st)*parseFloat(c.dataset.speed)*-1)+"px)";
+      });
+    }
+  });
+}
+document.addEventListener("scroll",onScroll,{passive:true});
+onScroll();
+window.addEventListener("resize",function(){sizeCanvas();onScroll()});
+
+/* ---------- reveal on scroll ---------- */
+(function(){
+  if(!("IntersectionObserver" in window)){$$(".rv").forEach(function(e){e.classList.add("in")});return}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}});
+  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  $$(".rv").forEach(function(e){io.observe(e)});
+})();
+
+/* ---------- hotspot <-> feature sync ---------- */
+$$(".features li[data-spot]").forEach(function(li){
+  var spot=function(){return $('.hotspot[data-spot="'+li.dataset.spot+'"]')};
+  li.addEventListener("mouseenter",function(){var s=spot();if(s)s.classList.add("hl")});
+  li.addEventListener("mouseleave",function(){var s=spot();if(s)s.classList.remove("hl")});
+});
+
+/* ---------- CINNAMOROLL toys ---------- */
+var cinnaFig=$("#cinnaFig"),cinnaWrap=$("#cinnaWrap");
+$("#flapBtn").addEventListener("click",function(){
+  cinnaFig.classList.remove("flap");void cinnaFig.offsetWidth;cinnaFig.classList.add("flap");
+  noiseBurst(.5,.22,400,1600);
+  setTimeout(function(){cinnaFig.classList.remove("flap")},2000);
+});
+$("#flyBtn").addEventListener("click",function(){
+  var b=this;if(cinnaWrap.classList.contains("flying"))return;
+  cinnaWrap.classList.add("flying");cinnaFig.classList.add("flap");
+  b.textContent="Airborne!";noiseBurst(1.4,.3,300,2400);
+  note(523,{dur:.5,vol:.3});note(784,{dur:.7,vol:.25});
+  var r=cinnaWrap.getBoundingClientRect();
+  spawn(r.left+r.width/2,r.top+r.height/2,"cinna",26,true);
+  setTimeout(function(){
+    cinnaWrap.classList.remove("flying");cinnaFig.classList.remove("flap");
+    b.textContent="Take off!";
+  },3300);
+});
+var tailClicks=0,tailT;
+function tailPoke(){
+  tailClicks++;clearTimeout(tailT);tailT=setTimeout(function(){tailClicks=0},2600);
+  note(880+tailClicks*120,{dur:.12,vol:.3});
+  if(tailClicks>=3){
+    tailClicks=0;
+    cinnaWrap.classList.remove("backflip");void cinnaWrap.offsetWidth;cinnaWrap.classList.add("backflip");
+    var r=cinnaWrap.getBoundingClientRect();
+    spawn(r.left+r.width/2,r.top+r.height/2,"cinna",34,true);
+    toast("✧ secret found: cinnamon backflip! ✧");
+    note(659,{dur:.15,vol:.4});note(880,{dur:.3,vol:.4});
+    setTimeout(function(){cinnaWrap.classList.remove("backflip")},1100);
+  }
+}
+$("#cinnaTail").addEventListener("pointerdown",tailPoke);
+$("#cinnaTail").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tailPoke()}});
+
+/* ---------- GUDETAMA toys ---------- */
+var quotes=["meh.","five more minutes…","can't. gravity is too strong today.","put me back in the shell.","is it the weekend yet?","I'm not lazy, I'm energy-efficient.","don't whisk me like that.","wake me up when it's brunch.","ugh.","…you again?","cholesterol and proud."];
+var tuckedQuotes=["cozy. still tired though.","the bacon understands me.","shhh. blanket time.","this changes nothing. but thanks."];
+var bubble=$("#gudeBubble"),bubbleT,gudeWrap=$("#gudeWrap");
+function say(msg,ms){
+  bubble.textContent=msg;bubble.classList.add("show");
+  clearTimeout(bubbleT);bubbleT=setTimeout(function(){bubble.classList.remove("show")},ms||2200);
+}
+gudeBody.addEventListener("pointerdown",function(e){
+  pokeGude(.5);
+  var list=gudeWrap.classList.contains("tucked")?tuckedQuotes:quotes;
+  say(list[Math.floor(Math.random()*list.length)]);
+  note(170,{type:"triangle",dur:.3,vol:.4,slideTo:80});
+  var r=gudeBody.getBoundingClientRect();
+  spawn(e.clientX||r.left+r.width/2,e.clientY||r.top,"gude",6,false);
+});
+var motFill=$("#motFill"),motPct=$("#motPct"),motLog=$("#motLog"),motTries=0,motBusy=false;
+var motMsgs=["it stood up for 0.4 seconds. progress?","the motivation evaporated. like it always does.","it looked at the meter. then it looked away.","official result: nope.","the meter is starting to feel bad for you."];
+$("#motivateBtn").addEventListener("click",function(){
+  if(motBusy)return;motBusy=true;motTries++;
+  var v=0,up=setInterval(function(){
+    v+=8;motFill.style.width=Math.min(v,100)+"%";
+    motPct.textContent="motivation: "+Math.min(v,100)+"%";
+    note(300+v*4,{dur:.05,vol:.15});
+    if(v>=100){
+      clearInterval(up);
+      $("#gudeAwake").style.display="";$("#gudeSleep").style.display="none";
+      pokeGude(.8);say("huh—?!",900);
+      setTimeout(function(){
+        note(320,{type:"triangle",dur:.8,vol:.45,slideTo:70});
+        var down=setInterval(function(){
+          v-=12;motFill.style.width=Math.max(v,0)+"%";
+          motPct.textContent="motivation: "+Math.max(v,0)+"%";
+          if(v<=0){
+            clearInterval(down);motBusy=false;
+            say("…nope.");motLog.textContent=motMsgs[Math.min(motTries-1,motMsgs.length-1)];
+            if(motTries===3)toast("motivation attempts: 3 · results: 0 · as expected");
+          }
+        },40);
+      },850);
+    }
+  },40);
+});
+$("#baconBtn").addEventListener("click",function(){
+  var on=gudeWrap.classList.toggle("tucked");
+  this.textContent=on?"Take the blanket (rude)":"Tuck in the bacon blanket";
+  say(on?"five more minutes…":"cold. why.");
+  note(on?220:180,{type:"triangle",dur:.35,vol:.35,slideTo:on?160:120});
+  pokeGude(.25);
+});
+var snoozeT=null;
+$("#snoozeBtn").addEventListener("click",function(){
+  var sec=$("#gude"),btn=this;
+  var on=sec.classList.toggle("snooze");
+  btn.textContent=on?"Wake it (rude)":"Grant a nap";
+  $("#gudeAwake").style.display=on?"none":"";
+  $("#gudeSleep").style.display=on?"":"none";
+  if(on){
+    say("zzz…",1400);
+    snoozeT=setInterval(function(){
+      var z=document.createElement("div");z.className="zfloat";
+      z.textContent="z";z.style.fontSize=rand(18,34)+"px";
+      z.style.left=rand(40,62)+"%";z.style.top=rand(8,22)+"%";
+      gudeWrap.appendChild(z);
+      note(rand(140,180),{type:"sine",dur:.5,vol:.12,slideTo:100});
+      setTimeout(function(){z.remove()},3200);
+    },800);
+  }else{
+    clearInterval(snoozeT);say("rude.");pokeGude(.4);
+  }
+});
+
+/* ---------- KUROMI toys ---------- */
+var padHits=[];
+$$(".pad").forEach(function(pad){
+  var hit=function(){
+    if(!soundOn&&ensureAudio()){/* allow chords even if toggle off? no: nudge */}
+    if(!soundOn){toast("↑ turn sound on first — the amps are unplugged")}
+    powerChord(parseFloat(pad.dataset.chord));
+    pad.classList.add("hit");setTimeout(function(){pad.classList.remove("hit")},160);
+    var r=pad.getBoundingClientRect();
+    spawn(r.left+r.width/2,r.top,"kuromi",8,false);
+    padHits.push({n:pad.dataset.chord,t:Date.now()});
+    padHits=padHits.filter(function(h){return Date.now()-h.t<2600});
+    var uniq={};padHits.forEach(function(h){uniq[h.n]=1});
+    if(Object.keys(uniq).length>=4){
+      padHits=[];toast("KUROMI's 5 approve. you're in the gang now. \\m/");
+      spawn(innerWidth/2,innerHeight/2,"kuromi",42,true);
+    }
+  };
+  pad.addEventListener("pointerdown",hit);
+  pad.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hit()}});
+});
+function skullToggle(){
+  var on=document.body.classList.toggle("chaos");
+  toast(on?"MISCHIEF MODE: ON — she's so proud of you":"mischief mode off. the diary will remember this.");
+  if(on){note(660,{type:"square",dur:.1,vol:.3});note(550,{type:"square",dur:.12,vol:.3});
+    setTimeout(function(){note(440,{type:"square",dur:.25,vol:.35})},110);
+    spawn(innerWidth/2,innerHeight/2,"kuromi",30,true);
+  }else{note(330,{type:"square",dur:.3,vol:.3,slideTo:180})}
+}
+$("#skullBtn").addEventListener("pointerdown",skullToggle);
+$("#skullBtn").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();skullToggle()}});
+
+/* ---------- konami party ---------- */
+var seq=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"],pos=0;
+document.addEventListener("keydown",function(e){
+  var k=e.key.length===1?e.key.toLowerCase():e.key;
+  pos=(k===seq[pos])?pos+1:(k===seq[0]?1:0);
+  if(pos===seq.length){
+    pos=0;
+    document.body.classList.add("party");
+    toast("★ PARTY MODE ★ the whole town is dancing!!");
+    [523,659,784,1047,1319].forEach(function(f,i){setTimeout(function(){note(f,{dur:.25,vol:.4})},i*90)});
+    var n=0,burst=setInterval(function(){
+      spawn(rand(0,innerWidth),rand(0,innerHeight*.7),["hero","cinna","gude","kuromi"][n%4],24,true);
+      if(++n>9)clearInterval(burst);
+    },350);
+    setTimeout(function(){document.body.classList.remove("party")},8000);
+  }
+});
+
+/* ---------- greet ---------- */
+setTimeout(function(){toast("tip: everything cute is clickable ♡")},2500);
+})();
+</script>
+</body>
+</html>
